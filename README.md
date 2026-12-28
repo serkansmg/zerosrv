@@ -23,7 +23,7 @@ docker compose up -d
 
 Open http://localhost:8080 and sign in. Everything is kept in the `data` folder next to these files.
 
-Settings, HTTPS, updating and moving from ztncui are explained in [deploy/hub/README.md](deploy/hub/README.md).
+Settings, HTTPS, updating and moving from ztncui are explained in [deploy/hub/README.md](deploy/hub/README.md). The panel image is on [Docker Hub](https://hub.docker.com/r/smgteknik/zerosrv).
 
 ## Why two containers?
 

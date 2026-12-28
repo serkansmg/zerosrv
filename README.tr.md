@@ -21,7 +21,7 @@ Docker Compose kurulu bir sunucu ve açık UDP 9993 portu yeterli. [compose.yaml
 docker compose up -d
 ```
 
-http://localhost:8080 adresini aç ve giriş yap. Bütün veriler bu dosyaların yanındaki `data` klasöründe durur.
+http://localhost:8080 adresini aç ve giriş yap. Bütün veriler bu dosyaların yanındaki `data` klasöründe durur. Panel imajı [Docker Hub](https://hub.docker.com/r/smgteknik/zerosrv)'da.
 
 Panel yalnızca sunucunun kendisinden açılır. Başka bilgisayarlar için önüne HTTPS'li bir vekil (nginx, Caddy) koy ve `environment` altına `TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16` ekle. Örnek vekil ayarları: [deploy/hub/README.md](deploy/hub/README.md) (İngilizce).
 
