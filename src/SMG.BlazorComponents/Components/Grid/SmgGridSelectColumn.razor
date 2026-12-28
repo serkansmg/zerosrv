@@ -1,0 +1,24 @@
+@namespace SMG.BlazorComponents.Grid
+@typeparam TItem
+
+@code {
+    [CascadingParameter] public SmgGrid<TItem>? ParentGrid { get; set; }
+
+    [Parameter] public string Width { get; set; } = "48px";
+    [Parameter] public bool Frozen { get; set; }
+
+    private readonly string _id = Guid.NewGuid().ToString();
+
+    protected override void OnInitialized()
+    {
+        if (ParentGrid is null) return;
+        ParentGrid.EnableSelection = true;
+        ParentGrid.SelectColumnId = _id;
+        ParentGrid.AddColumn(new SmgGridColumnDefinition<TItem>
+        {
+            Id = _id, Field = null, Title = string.Empty,
+            Width = Width, Sortable = false, Filterable = false,
+            Visible = true, Frozen = Frozen, Alignment = SmgTextAlignment.Center
+        });
+    }
+}

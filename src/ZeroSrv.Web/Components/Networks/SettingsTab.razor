@@ -1,0 +1,166 @@
+@using ZeroSrv.Web.Transfer
+@inject IZeroTierController Controller
+@inject RuleService Rules
+@inject SmgToastService Toast
+@inject SmgMsgService Msg
+@inject NavigationManager Nav
+
+<div class="zs-stack">
+    <SmgCard Title="@L["General"]" Icon="settings-2">
+        <ChildContent>
+            <div class="zs-form">
+                <SmgField Label="@L["Name"]" State="@(_nameError is null ? "" : "error")" Message="@_nameError">
+                    <SmgInput @bind-Value="_name" maxlength="64" aria-label="@L["Name"]" />
+                </SmgField>
+                <SmgField Label="MTU" Hint="@L["MtuHint"]" State="@(_mtuError is null ? "" : "error")" Message="@_mtuError">
+                    <SmgInput @bind-Value="_mtu" inputmode="numeric" aria-label="MTU" />
+                </SmgField>
+            </div>
+        </ChildContent>
+        <Footer><SmgButton Variant="secondary" Size="sm" OnClick="SaveGeneralAsync">@L["Save"]</SmgButton></Footer>
+    </SmgCard>
+
+    <SmgCard Title="@L["Access"]" Icon="lock">
+        <div class="zs-setting">
+            <div><strong>@L["PrivateNetwork"]</strong><span>@L["PrivateNetworkHint"]</span></div>
+            <SmgSwitch On="Network.IsPrivate" Label="@L["PrivateNetwork"]" OnChanged="SetPrivateAsync" />
+        </div>
+        <div class="zs-setting">
+            <div><strong>@L["Broadcast"]</strong><span>@L["BroadcastHint"]</span></div>
+            <SmgSwitch On="Network.EnableBroadcast" Label="@L["Broadcast"]" OnChanged="on => Save(new NetworkChanges { EnableBroadcast = on })" />
+        </div>
+    </SmgCard>
+
+    <SmgCard Title="IPv6" Icon="globe">
+        <div class="zs-setting">
+            <div><strong>RFC4193</strong><span>@L["Rfc4193Hint"]</span></div>
+            <SmgSwitch On="Network.Ipv6.Rfc4193" Label="RFC4193" OnChanged="on => Save(new NetworkChanges { Ipv6 = Network.Ipv6 with { Rfc4193 = on } })" />
+        </div>
+        <div class="zs-setting">
+            <div><strong>6PLANE</strong><span>@L["SixPlaneHint"]</span></div>
+            <SmgSwitch On="Network.Ipv6.SixPlane" Label="6PLANE" OnChanged="on => Save(new NetworkChanges { Ipv6 = Network.Ipv6 with { SixPlane = on } })" />
+        </div>
+        <div class="zs-setting">
+            <div><strong>@L["Ipv6Pool"]</strong><span>@L["Ipv6PoolHint"]</span></div>
+            <SmgSwitch On="Network.Ipv6.FromPool" Label="@L["Ipv6Pool"]" OnChanged="on => Save(new NetworkChanges { Ipv6 = Network.Ipv6 with { FromPool = on } })" />
+        </div>
+    </SmgCard>
+
+    <SmgCard Title="@L["Transfer"]" Icon="download">
+        <div class="zs-setting">
+            <div><strong>@L["ExportNetwork"]</strong><span>@L["ExportNetworkHint"]</span></div>
+            <a class="smg-btn smg-btn--secondary smg-btn--sm" href="@($"/networks/{Network.Id}/export")" download><SmgIcon Name="download" Size="14" />@L["Export"]</a>
+        </div>
+        <div class="zs-setting">
+            <div><strong>@L["ImportNetwork"]</strong><span>@L["ImportNetworkHint"]</span></div>
+            <label class="smg-btn smg-btn--secondary smg-btn--sm zs-file">
+                <SmgIcon Name="upload" Size="14" />@L["Import"]
+                <InputFile @key="_fileKey" OnChange="ImportAsync" accept=".json,application/json" />
+            </label>
+        </div>
+    </SmgCard>
+
+    <AuthorizeView Policy="@Policies.Admin"><SmgCard Title="@L["DeleteNetwork"]" Icon="trash-2">
+        <div class="zs-setting">
+            <div><span>@L["DeleteNetworkHint"]</span></div>
+            <SmgButton Variant="danger" Size="sm" OnClick="() => (_deleting, _confirmation) = (true, null)">@L["DeleteNetwork"]</SmgButton>
+        </div>
+    </SmgCard></AuthorizeView>
+</div>
+
+<SmgModal @bind-Open="_deleting" Title="@L["DeleteNetwork"]">
+    <ChildContent>
+        <SmgAlert Variant="danger">@L["DeleteWarning", MemberCount]</SmgAlert>
+        <SmgField Label="@L["DeleteConfirm", Phrase]">
+            <SmgInput @bind-Value="_confirmation" @bind-Value:after="StateHasChanged" autocomplete="off" aria-label="@L["DeleteConfirm", Phrase]" />
+        </SmgField>
+    </ChildContent>
+    <Footer>
+        <SmgButton Variant="secondary" OnClick="() => _deleting = false">@L["Cancel"]</SmgButton>
+        <SmgButton Variant="danger" OnClick="DeleteAsync">@L["DeleteNetwork"]</SmgButton>
+    </Footer>
+</SmgModal>
+
+@code {
+    private string? _name, _mtu, _nameError, _mtuError, _confirmation;
+    private bool _deleting;
+    private int _fileKey;
+
+    [Parameter, EditorRequired] public NetworkDetail Network { get; set; } = null!;
+    [Parameter] public int MemberCount { get; set; }
+    [Parameter, EditorRequired] public Func<NetworkChanges, Task<bool>> Save { get; set; } = null!;
+
+    protected override void OnInitialized() =>
+        (_name, _mtu) = (Network.Name, Network.Mtu.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    private string Phrase => Network.Name.Length > 0 ? Network.Name : Network.Id;
+
+    private async Task SaveGeneralAsync()
+    {
+        var name = _name?.Trim() ?? "";
+        _nameError = name.Length == 0 ? L["NameRequired"].Value : null;
+        _mtuError = int.TryParse(_mtu, out var mtu) && mtu is >= NetworkDetail.MinMtu and <= NetworkDetail.MaxMtu ? null : L["MtuInvalid", NetworkDetail.MinMtu, NetworkDetail.MaxMtu].Value;
+        if (_nameError is null && _mtuError is null) await Save(new NetworkChanges { Name = name, Mtu = mtu });
+    }
+
+    private async Task ImportAsync(InputFileChangeEventArgs e)
+    {
+        NetworkFile? file = null;
+        try
+        {
+            if (e.File.Size <= NetworkFile.MaxSize)
+            {
+                using var content = new MemoryStream();
+                await using var stream = e.File.OpenReadStream(NetworkFile.MaxSize);
+                await stream.CopyToAsync(content);
+                file = NetworkFile.Parse(content.ToArray());
+            }
+        }
+        catch (IOException) { }
+        // A new input, so that choosing the same file again also counts. Not earlier: the browser reads from the old one.
+        _fileKey++;
+        if (file is null)
+        {
+            Toast.Error(L["ImportInvalid"]);
+            return;
+        }
+
+        var text = L["ImportText", file.Name.Length > 0 ? file.Name : L["Unnamed"].Value, string.Join(", ", file.Routes.Select(r => r.Target))].Value;
+        if (!file.Private) text += " " + L["ImportPublicText"];
+        if (!await Msg.Confirm(text, L["ImportNetwork"], SmgMsgVariant.Danger, L["Import"], dangerConfirm: true)) return;
+
+        if (!await Save(file.ToChanges())) return;
+        _mtu = file.Mtu.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (file.Rules is null)
+        {
+            Toast.Info(L["ImportNoRules"]);
+            return;
+        }
+        try { await Rules.SaveAsync(Network.Id, file.Rules); }
+        catch (ControllerException ex) { Toast.Error(L[$"Error{ex.Error}"]); }
+    }
+
+    private async Task SetPrivateAsync(bool on)
+    {
+        if (on || await Msg.Confirm(L["MakePublicText"], L["MakePublic"], SmgMsgVariant.Danger, L["MakePublic"], dangerConfirm: true))
+        {
+            await Save(new NetworkChanges { IsPrivate = on });
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_confirmation?.Trim() != Phrase)
+        {
+            Toast.Error(L["DeleteMismatch"]);
+            return;
+        }
+        try
+        {
+            await Controller.DeleteNetworkAsync(Network.Id);
+            Toast.Success(L["NetworkDeleted", Phrase]);
+            Nav.NavigateTo("/");
+        }
+        catch (ControllerException ex) { Toast.Error(L[$"Error{ex.Error}"]); }
+    }
+}

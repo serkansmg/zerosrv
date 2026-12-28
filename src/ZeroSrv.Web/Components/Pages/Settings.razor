@@ -1,0 +1,111 @@
+@page "/settings"
+@using ZeroSrv.Web.Backup
+@inject IZeroTierController Controller
+@inject BackupService Backup
+@inject ICurrentUser CurrentUser
+
+<Every Seconds="5" Do="LoadStatusAsync" />
+<PageTitle>@L["Settings"] · ZeroSrv</PageTitle>
+<header class="zs-head"><h1 tabindex="-1">@L["Settings"]</h1></header>
+
+<div class="zs-stack">
+    <SmgCard Title="@L["Account"]" Icon="user">
+        <AuthorizeView>
+            <div class="zs-setting">
+                <div>
+                    <strong>@context.User.Identity!.Name</strong>
+                    <span>@L[$"Role{context.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value}"]</span>
+                </div>
+                <a class="smg-btn smg-btn--secondary smg-btn--sm" href="/account/password">@L["ChangePassword"]</a>
+            </div>
+            <div class="zs-setting">
+                <div>
+                    <strong>@L["TwoFactor"]</strong>
+                    <span>@L[_twoFactor ? "TwoFactorIsOn" : "TwoFactorIsOff"]</span>
+                </div>
+                <a class="smg-btn smg-btn--secondary smg-btn--sm" href="/account/two-factor">@L[_twoFactor ? "TwoFactorManage" : "TwoFactorEnable"]</a>
+            </div>
+        </AuthorizeView>
+    </SmgCard>
+
+    <SmgCard Title="Controller" Icon="hard-drive">
+        @if (_error is { } error)
+        {
+            <SmgAlert Variant="danger" Title="@L["ControllerOffline"]">@L[$"Error{error}"]</SmgAlert>
+        }
+        else if (_status is not null)
+        {
+            <div class="zs-row"><span>@L["Status"]</span><SmgBadge Variant="@(_status.Online ? "success" : "danger")" Dot>@L[_status.Online ? "ControllerOnline" : "ControllerOffline"]</SmgBadge></div>
+            <div class="zs-row"><span>@L["ControllerAddress"]</span><code>@_status.Address</code></div>
+            <div class="zs-row"><span>@L["Version"]</span><span class="zs-num">@_status.Version</span></div>
+        }
+    </SmgCard>
+
+    @if (Backup.IsAvailable)
+    {
+        <AuthorizeView Policy="@Policies.Admin" Context="_">
+            <SmgCard Title="@L["Backup"]" Icon="download">
+                @if (Created == "short")
+                {
+                    <SmgAlert Variant="danger">@L["PasswordTooShort"]</SmgAlert>
+                }
+                <p class="zs-empty">@L["BackupHint"]</p>
+                <form class="zs-backup" method="post" action="/backup" data-enhance="false">
+                    <AntiforgeryToken />
+                    <SmgField Label="@L["BackupPassword"]" Hint="@L["BackupPasswordHint"]">
+                        <div class="zs-backup__row">
+                            <SmgInput Type="password" name="password" autocomplete="new-password" minlength="12" required aria-label="@L["BackupPassword"]" />
+                            <SmgButton Type="submit" Variant="secondary" Icon="download">@L["BackupDownload"]</SmgButton>
+                        </div>
+                    </SmgField>
+                </form>
+            </SmgCard>
+
+            <SmgCard Title="@L["Restore"]" Icon="upload">
+                @if (Backup.LastRestoreFailed)
+                {
+                    <SmgAlert Variant="danger">@L["RestoreFailed"]</SmgAlert>
+                }
+                else if (Enum.TryParse<RestoreResult>(Restored, out var result))
+                {
+                    <SmgAlert Variant="@(result == RestoreResult.Ok ? "success" : "danger")">@L[$"Restore{result}"]</SmgAlert>
+                }
+                <p class="zs-empty">@L["RestoreHint"]</p>
+                <form class="zs-backup" method="post" action="/backup/restore" enctype="multipart/form-data" data-enhance="false">
+                    <AntiforgeryToken />
+                    <SmgFileDrop name="file" accept=".zsb" required aria-label="@L["BackupFile"]" Hint="@L["BackupFileHint"]" />
+                    <SmgField Label="@L["BackupPassword"]">
+                        <SmgInput Type="password" name="password" autocomplete="off" required aria-label="@L["BackupPassword"]" />
+                    </SmgField>
+                    <div class="zs-backup__row">
+                        <SmgCheckbox Label="@L["RestoreConfirm"]" required />
+                        <SmgButton Type="submit" Variant="danger" Icon="upload">@L["Restore"]</SmgButton>
+                    </div>
+                </form>
+            </SmgCard>
+        </AuthorizeView>
+    }
+</div>
+
+@code {
+    private ControllerStatus? _status;
+    private ControllerError? _error;
+    private bool _twoFactor;
+
+    [SupplyParameterFromQuery(Name = "backup")] private string? Created { get; set; }
+    [SupplyParameterFromQuery(Name = "restore")] private string? Restored { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadStatusAsync();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try { _twoFactor = (await CurrentUser.RequireAsync(UserRole.Viewer)).TwoFactorEnabled; }
+        catch (ControllerException ex) { _error = ex.Error; }
+    }
+
+    private async Task LoadStatusAsync()
+    {
+        try { (_status, _error) = (await Controller.GetStatusAsync(), null); }
+        catch (ControllerException ex) { _error = ex.Error; }
+    }
+}

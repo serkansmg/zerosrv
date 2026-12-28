@@ -1,0 +1,38 @@
+@* SMG.BlazorComponents/Components/SmgMetric.razor — KPI stat tile (label · value · delta). *@
+@namespace SMG.BlazorComponents
+
+<div class="smg-metric @CssClass">
+    <div class="smg-metric__top">
+        <span class="smg-metric__label">@Label</span>
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <SmgIcon Name="@Icon" Size="16" Class="smg-metric__icon" />
+        }
+    </div>
+    <div class="smg-metric__value">@Value</div>
+    @if (!string.IsNullOrEmpty(Delta))
+    {
+        <div class="smg-metric__delta smg-metric__delta--@DeltaTone">
+            <SmgIcon Name="@DeltaIcon" Size="13" />
+            <span>@Delta</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Value { get; set; }
+
+    /// <summary>Optional trailing SmgIcon name.</summary>
+    [Parameter] public string? Icon { get; set; }
+
+    /// <summary>Optional change text (e.g. "+12%").</summary>
+    [Parameter] public string? Delta { get; set; }
+
+    /// <summary>up · down · neutral — colors the delta and picks its arrow.</summary>
+    [Parameter] public string DeltaTone { get; set; } = "neutral";
+
+    [Parameter] public string? CssClass { get; set; }
+
+    private string DeltaIcon => DeltaTone switch { "up" => "trending-up", "down" => "arrow-down", _ => "minus" };
+}

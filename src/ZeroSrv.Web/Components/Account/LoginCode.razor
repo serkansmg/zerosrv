@@ -1,0 +1,65 @@
+@page "/login/code"
+@attribute [AllowAnonymous]
+@inject SignInManager<AppUser> SignIn
+@inject TwoFactorService TwoFactor
+@inject NavigationManager Nav
+
+<PageTitle>@L["TwoFactor"] · ZeroSrv</PageTitle>
+<h1>@L["TwoFactor"]</h1>
+<p>@L["TwoFactorPrompt"]</p>
+
+@if (_error is not null)
+{
+    <div role="alert"><SmgAlert Variant="danger">@_error</SmgAlert></div>
+}
+
+<form method="post" @formname="code" @onsubmit="VerifyAsync">
+    <AntiforgeryToken />
+    <label>@L["Code"]
+        <input class="smg-input" name="Input.Code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" required autofocus />
+    </label>
+    <SmgButton Type="submit" Block>@L["SignIn"]</SmgButton>
+</form>
+<a class="zs-link" href="/login">@L["Cancel"]</a>
+
+@code {
+    private string? _error;
+    private AppUser? _user;
+
+    [CascadingParameter] private HttpContext Context { get; set; } = null!;
+    [SupplyParameterFromForm] private Form? Input { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new Form();
+        _user = await TwoFactor.PendingAsync(Context);
+        if (_user is null) Nav.NavigateTo("/login", forceLoad: true);
+    }
+
+    private async Task VerifyAsync()
+    {
+        if (_user is null) return;
+        if (!await TwoFactor.VerifyAsync(_user, Input!.Code))
+        {
+            _error = L["CodeWrong"];
+            return;
+        }
+
+        _user.LastSignInAt = DateTime.UtcNow;
+        // Fails when the account changed since the code was checked.
+        if (!(await SignIn.UserManager.UpdateAsync(_user)).Succeeded)
+        {
+            Nav.NavigateTo("/login", forceLoad: true);
+            return;
+        }
+        await Context.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);
+        await SignIn.SignInAsync(_user, isPersistent: true);
+        Nav.NavigateTo(LocalUrl.OrHome(ReturnUrl), forceLoad: true);
+    }
+
+    private sealed class Form
+    {
+        public string? Code { get; set; }
+    }
+}

@@ -1,0 +1,185 @@
+@inject SmgMsgService Msg
+
+<div class="zs-stack">
+    <SmgCard Title="@L["NetworkRange"]" Subtitle="@L["NetworkRangeHint"]" Icon="network">
+        <HeaderRight><SmgButton Variant="secondary" Size="sm" Icon="pencil" OnClick="OpenRange">@L["Change"]</SmgButton></HeaderRight>
+        <ChildContent>
+            <div class="zs-range"><code>@(Network.Subnet?.Target ?? L["NoRange"].Value)</code></div>
+            <div class="zs-setting">
+                <div><strong>@L["AutoAssign"]</strong><span>@L["AutoAssignHint"]</span></div>
+                <SmgSwitch On="Network.AutoAssignIpv4" Label="@L["AutoAssign"]"
+                           OnChanged="on => Save(new NetworkChanges { AutoAssignIpv4 = on })" />
+            </div>
+        </ChildContent>
+    </SmgCard>
+
+    <SmgCard Title="@L["Pools"]" Subtitle="@L["PoolsHint"]" Icon="layers">
+        <HeaderRight><SmgButton Variant="secondary" Size="sm" Icon="plus" OnClick="OpenPool">@L["Add"]</SmgButton></HeaderRight>
+        <ChildContent>
+            @foreach (var pool in Network.Pools)
+            {
+                <div class="zs-row">
+                    <code>@pool.Start – @pool.End</code>
+                    <span>@L["AddressCount", pool.Count]</span>
+                    <SmgButton Variant="ghost" Size="sm" Icon="trash-2" title="@L["Remove"]" aria-label="@($"{L["Remove"]}: {pool.Start} – {pool.End}")"
+                               OnClick="() => Save(new NetworkChanges { Pools = [.. Network.Pools.Where(p => p != pool)] })" />
+                </div>
+            }
+            @if (Network.Pools.Count == 0)
+            {
+                <p class="zs-empty">@L["NoPools"]</p>
+            }
+        </ChildContent>
+    </SmgCard>
+
+    <SmgCard Title="@L["Routes"]" Subtitle="@L["RoutesHint"]" Icon="move">
+        <HeaderRight><SmgButton Variant="secondary" Size="sm" Icon="plus" OnClick="OpenRoute">@L["Add"]</SmgButton></HeaderRight>
+        <ChildContent>
+            @foreach (var route in Network.Routes)
+            {
+                <div class="zs-row">
+                    <code>@route.Target</code>
+                    <span>@(route.IsLocal ? L["ThisNetwork"] : L["Via", route.Via!])</span>
+                    <SmgButton Variant="ghost" Size="sm" Icon="trash-2" title="@L["Remove"]" aria-label="@($"{L["Remove"]}: {route.Target}")"
+                               OnClick="() => RemoveRouteAsync(route)" />
+                </div>
+            }
+            @if (Network.Routes.Count == 0)
+            {
+                <p class="zs-empty">@L["NoRoutes"]</p>
+            }
+        </ChildContent>
+    </SmgCard>
+
+    <SmgCard Title="DNS" Subtitle="@L["DnsHint"]" Icon="globe">
+        <ChildContent>
+            <div class="zs-form">
+                <SmgField Label="@L["DnsDomain"]">
+                    <SmgInput @bind-Value="_domain" Placeholder="ofis.lan" aria-label="@L["DnsDomain"]" />
+                </SmgField>
+                <SmgField Label="@L["DnsServers"]" Hint="@L["DnsServersHint"]" State="@(_dnsError is null ? "" : "error")" Message="@_dnsError">
+                    <SmgInput @bind-Value="_servers" Placeholder="10.147.20.1" aria-label="@L["DnsServers"]" />
+                </SmgField>
+            </div>
+        </ChildContent>
+        <Footer><SmgButton Variant="secondary" Size="sm" OnClick="SaveDnsAsync">@L["Save"]</SmgButton></Footer>
+    </SmgCard>
+</div>
+
+<SmgModal Open="_dialog == Dialog.Range" OpenChanged="Close" Title="@L["ChangeRange"]">
+    <ChildContent>
+        <SubnetPicker @bind-Value="_range" Error="@_error" Taken="Taken" />
+        @if (AffectedMembers > 0)
+        {
+            <SmgAlert Variant="warning">@L["RangeWarning", AffectedMembers]</SmgAlert>
+        }
+    </ChildContent>
+    <Footer>
+        <SmgButton Variant="secondary" OnClick="() => Close(false)">@L["Cancel"]</SmgButton>
+        <SmgButton OnClick="SaveRangeAsync">@L["Save"]</SmgButton>
+    </Footer>
+</SmgModal>
+
+<SmgModal Open="_dialog == Dialog.Pool" OpenChanged="Close" Title="@L["AddPool"]">
+    <ChildContent>
+        <SmgField Label="@L["FirstAddress"]">
+            <SmgInput @bind-Value="_first" aria-label="@L["FirstAddress"]" />
+        </SmgField>
+        <SmgField Label="@L["LastAddress"]" State="@(_error is null ? "" : "error")" Message="@_error">
+            <SmgInput @bind-Value="_second" aria-label="@L["LastAddress"]" />
+        </SmgField>
+    </ChildContent>
+    <Footer>
+        <SmgButton Variant="secondary" OnClick="() => Close(false)">@L["Cancel"]</SmgButton>
+        <SmgButton OnClick="AddPoolAsync">@L["Add"]</SmgButton>
+    </Footer>
+</SmgModal>
+
+<SmgModal Open="_dialog == Dialog.Route" OpenChanged="Close" Title="@L["AddRoute"]">
+    <ChildContent>
+        <SmgField Label="@L["RouteTarget"]" Hint="@L["RouteTargetHint"]">
+            <SmgInput @bind-Value="_first" Placeholder="192.168.1.0/24" aria-label="@L["RouteTarget"]" />
+        </SmgField>
+        <SmgField Label="@L["Gateway"]" Hint="@L["GatewayHint"]" State="@(_error is null ? "" : "error")" Message="@_error">
+            <SmgInput @bind-Value="_second" aria-label="@L["Gateway"]" />
+        </SmgField>
+    </ChildContent>
+    <Footer>
+        <SmgButton Variant="secondary" OnClick="() => Close(false)">@L["Cancel"]</SmgButton>
+        <SmgButton OnClick="AddRouteAsync">@L["Add"]</SmgButton>
+    </Footer>
+</SmgModal>
+
+@code {
+    private enum Dialog { None, Range, Pool, Route }
+
+    private Dialog _dialog;
+    private string? _range, _first, _second, _error;
+    private string? _domain, _servers, _dnsError;
+
+    [Parameter, EditorRequired] public NetworkDetail Network { get; set; } = null!;
+    [Parameter] public IReadOnlyList<Member> Members { get; set; } = [];
+    [Parameter] public IEnumerable<string> Taken { get; set; } = [];
+
+    /// <summary>Saves the changes and reloads the network; false when the controller refused.</summary>
+    [Parameter, EditorRequired] public Func<NetworkChanges, Task<bool>> Save { get; set; } = null!;
+
+    protected override void OnInitialized() =>
+        (_domain, _servers) = (Network.Dns.Domain, string.Join(", ", Network.Dns.Servers));
+
+    private int AffectedMembers
+    {
+        get
+        {
+            if (!Ipv4Subnet.TryParse(_range, out var subnet)) return 0;
+            var moved = Network with { Routes = Network.MoveTo(subnet).Routes! };
+            return Members.Count(m => m.IpAddresses.Any(ip => Network.IsUsable(ip) && !moved.IsUsable(ip)));
+        }
+    }
+
+    private void Close(bool open) => _dialog = Dialog.None;
+    private void OpenRange() => (_dialog, _range, _error) = (Dialog.Range, Network.Subnet?.Target, null);
+    private void OpenPool() => (_dialog, _first, _second, _error) = (Dialog.Pool, "", "", null);
+    private void OpenRoute() => (_dialog, _first, _second, _error) = (Dialog.Route, "", "", null);
+
+    private async Task SaveAndCloseAsync(NetworkChanges changes)
+    {
+        if (await Save(changes)) _dialog = Dialog.None;
+    }
+
+    private async Task SaveRangeAsync()
+    {
+        _error = Ipv4Subnet.TryParse(_range, out var subnet) ? null : L["SubnetInvalid"].Value;
+        if (subnet is not null) await SaveAndCloseAsync(Network.MoveTo(subnet));
+    }
+
+    private async Task AddPoolAsync()
+    {
+        // The controller silently skips pool addresses that no route covers.
+        _error = !IpRange.TryParse(_first, _second, out var pool) ? L["PoolInvalid"].Value
+            : !Network.Routes.Any(r => r.IsLocal && r.Contains(pool.Start) && r.Contains(pool.End)) ? L["PoolOutsideRoutes"].Value
+            : null;
+        if (_error is null) await SaveAndCloseAsync(new NetworkChanges { Pools = [.. Network.Pools.Append(pool!).Distinct()] });
+    }
+
+    private async Task AddRouteAsync()
+    {
+        _error = !NetworkRoute.TryParse(_first, _second, out var route) ? L["RouteInvalid"].Value
+            : Network.Routes.Any(r => r.Target == route.Target) ? L["RouteExists"].Value
+            : null;
+        if (_error is null) await SaveAndCloseAsync(new NetworkChanges { Routes = [.. Network.Routes, route] });
+    }
+
+    private async Task RemoveRouteAsync(NetworkRoute route)
+    {
+        if (route.IsLocal && !await Msg.Confirm(L["RemoveLocalRouteText"], $"{L["Remove"]}: {route.Target}",
+                SmgMsgVariant.Danger, L["Remove"], dangerConfirm: true)) return;
+        await Save(new NetworkChanges { Routes = [.. Network.Routes.Where(r => r != route)] });
+    }
+
+    private async Task SaveDnsAsync()
+    {
+        _dnsError = DnsSettings.TryParse(_domain, _servers, out var dns) ? null : L["DnsInvalid"].Value;
+        if (_dnsError is null) await Save(new NetworkChanges { Dns = dns });
+    }
+}

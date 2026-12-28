@@ -1,0 +1,251 @@
+@page "/users"
+@attribute [Authorize(Policy = Policies.Admin)]
+@inject UserService Service
+@inject IZeroTierController Controller
+@inject SmgToastService Toast
+@inject SmgMsgService Msg
+@inject NavigationManager Nav
+
+<PageTitle>@L["Users"] · ZeroSrv</PageTitle>
+
+<header class="zs-head">
+    <div>
+        <h1 tabindex="-1">@L["Users"]</h1>
+        <p>@L["UsersIntro"]</p>
+    </div>
+    <SmgButton Icon="plus" OnClick="OpenCreate">@L["AddUser"]</SmgButton>
+</header>
+
+<SmgGrid TItem="UserRow" Items="_users" TotalCount="_users?.Count ?? 0" IsLoading="_users is null" ShowToolbar="false" ShowPagination="false">
+    <Columns>
+        <SmgGridColumn TItem="UserRow" Field="Name" Title="@L["UserName"]">
+            <Template Context="u">
+                <span class="zs-name">@u.Name</span>
+                @if (u.TwoFactorEnabled)
+                {
+                    <SmgBadge Icon="shield-check">@L["TwoFactorShort"]</SmgBadge>
+                }
+            </Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="UserRow" Field="Role" Title="@L["Role"]">
+            <Template Context="u">
+                @if (u.Id == _me)
+                {
+                    <span>@L[$"Role{u.Role}"]</span>
+                }
+                else
+                {
+                    <SmgSelect TValue="UserRole" Value="u.Role" ValueChanged="role => SetRoleAsync(u, role)" OptionTuples="RoleOptions" CssClass="zs-role" />
+                }
+            </Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="UserRow" Field="Networks" Title="@L["Networks"]">
+            <Template Context="u">
+                @if (u.Role == UserRole.Admin)
+                {
+                    <span>@L["All"]</span>
+                }
+                else
+                {
+                    <SmgButton Variant="secondary" Size="sm" OnClick="() => OpenNetworksAsync(u)" aria-label="@($"{L["Networks"]}: {u.Name}")">@(u.Networks is { } networks ? L["NetworkCount", networks.Count] : L["All"])</SmgButton>
+                }
+            </Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="UserRow" Field="LastSignInAt" Title="@L["LastSignIn"]">
+            <Template Context="u"><span class="zs-num">@(u.LastSignInAt?.ToLocalTime().ToString("g") ?? L["Never"])</span></Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="UserRow" Field="IsActive" Title="@L["Active"]">
+            <Template Context="u">
+                <SmgSwitch On="u.IsActive" Disabled="u.Id == _me" Label="@L["ActiveUser", u.Name]" OnChanged="on => ApplyAsync(Service.SetActiveAsync(u.Id, on))" />
+            </Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="UserRow" Alignment="SmgTextAlignment.Right">
+            <Template Context="u">
+                @if (u.Id == _me)
+                {
+                    <SmgBadge>@L["You"]</SmgBadge>
+                }
+                else
+                {
+                    <span class="zs-actions">
+                        @if (u.TwoFactorEnabled)
+                        {
+                            <SmgButton Variant="ghost" Size="sm" Icon="smartphone" OnClick="() => DisableTwoFactorAsync(u)" title="@L["TwoFactorDisable"]" aria-label="@($"{L["TwoFactorDisable"]}: {u.Name}")" />
+                        }
+                        <SmgButton Variant="ghost" Size="sm" Icon="key-round" OnClick="() => OpenReset(u)" title="@L["ResetPassword"]" aria-label="@($"{L["ResetPassword"]}: {u.Name}")" />
+                        <SmgButton Variant="ghost" Size="sm" Icon="trash-2" OnClick="() => DeleteAsync(u)" title="@L["Remove"]" aria-label="@($"{L["Remove"]}: {u.Name}")" />
+                    </span>
+                }
+            </Template>
+        </SmgGridColumn>
+    </Columns>
+</SmgGrid>
+
+<SmgModal @bind-Open="_editing" Title="@L[_resetting is null ? "AddUser" : "ResetPassword"]">
+    <ChildContent>
+        @if (_resetting is not null)
+        {
+            <p class="zs-empty">@L["ResetPasswordText", _resetting.Name]</p>
+        }
+        else
+        {
+        <SmgField Label="@L["UserName"]" State="@(_nameError is null ? "" : "error")" Message="@_nameError">
+            <SmgInput @bind-Value="_name" autocomplete="off" autocapitalize="none" maxlength="64" aria-label="@L["UserName"]" />
+        </SmgField>
+        <SmgField Label="@L["Role"]" Hint="@L[$"Role{_role}Hint"]">
+            <SmgPills TValue="UserRole" @bind-Value="_role" OptionTuples="RoleOptions" />
+        </SmgField>
+        @if (_role != UserRole.Admin && _networks is not null)
+        {
+            <NetworkAccess Networks="_networks" @bind-Selected="_selected" />
+        }
+        }
+        <SmgField Label="@L["Password"]" Hint="@L["UserPasswordHint"]" State="@(_passwordError is null ? "" : "error")" Message="@_passwordError">
+            <SmgInput @bind-Value="_password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="128" aria-label="@L["Password"]" />
+        </SmgField>
+        <div class="zs-setting">
+            <div><strong>@L["MustChange"]</strong><span>@L["MustChangeHint"]</span></div>
+            <SmgSwitch On="_mustChange" OnChanged="on => _mustChange = on" Label="@L["MustChange"]" />
+        </div>
+    </ChildContent>
+    <Footer>
+        <SmgButton Variant="secondary" OnClick="() => _editing = false">@L["Cancel"]</SmgButton>
+        <SmgButton OnClick="SaveAsync">@L[_resetting is null ? "Add" : "Save"]</SmgButton>
+    </Footer>
+</SmgModal>
+
+<SmgModal Open="_limiting is not null" OpenChanged="_ => _limiting = null" Title="@L["Networks"]">
+    <ChildContent>
+        <p class="zs-empty">@L["NetworkAccessText", _limiting!.Name]</p>
+        <NetworkAccess Networks="_networks!" @bind-Selected="_selected" />
+    </ChildContent>
+    <Footer>
+        <SmgButton Variant="secondary" OnClick="() => _limiting = null">@L["Cancel"]</SmgButton>
+        <SmgButton OnClick="SaveNetworksAsync">@L["Save"]</SmgButton>
+    </Footer>
+</SmgModal>
+
+<SmgModal Open="_generated is not null" OpenChanged="_ => _generated = null" Title="@L["Password"]">
+    <ChildContent>
+        <p class="zs-empty">@L[_mustChange ? "TemporaryPasswordText" : "GeneratedPasswordText", _owner!]</p>
+        <code class="zs-secret">@_generated</code>
+    </ChildContent>
+    <Footer><SmgButton OnClick="() => _generated = null">@L["Done"]</SmgButton></Footer>
+</SmgModal>
+
+@code {
+    private IReadOnlyList<UserRow>? _users;
+    private string? _me;
+    private bool _editing, _mustChange;
+    private UserRow? _resetting, _limiting;
+    private IReadOnlyList<NetworkSummary>? _networks;
+    private HashSet<string>? _selected;
+    private string? _name, _nameError, _password, _passwordError, _generated, _owner;
+    private UserRole _role = UserRole.Operator;
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+    private IEnumerable<(UserRole, string)> RoleOptions =>
+        Enum.GetValues<UserRole>().Reverse().Select(r => (r, L[$"Role{r}"].Value));
+
+    protected override async Task OnInitializedAsync()
+    {
+        _me = (await Authentication).User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try { _users = await Service.ListAsync(); }
+        // Demoted or signed out while the page was open.
+        catch (ControllerException) { Nav.NavigateTo("/", forceLoad: true); }
+    }
+
+    private async Task OpenCreate()
+    {
+        // Without the list nobody could be limited, and the new user would get every network.
+        if (await LoadNetworksAsync()) Open(null);
+    }
+
+    private async Task OpenNetworksAsync(UserRow user)
+    {
+        if (await LoadNetworksAsync()) (_limiting, _selected) = (user, user.Networks is null ? null : [.. user.Networks]);
+    }
+
+    private async Task<bool> LoadNetworksAsync()
+    {
+        try
+        {
+            _networks = await Controller.GetNetworksAsync();
+            return true;
+        }
+        catch (ControllerException ex)
+        {
+            Toast.Error(L[$"Error{ex.Error}"]);
+            return false;
+        }
+    }
+
+    private Task SaveNetworksAsync()
+    {
+        var user = _limiting!;
+        _limiting = null;
+        return ApplyAsync(Service.SetNetworksAsync(user.Id, _selected));
+    }
+
+    private void OpenReset(UserRow user) => Open(user);
+
+    private void Open(UserRow? resetting) =>
+        (_editing, _resetting, _name, _nameError, _role, _password, _passwordError, _mustChange, _selected) =
+        (true, resetting, "", null, UserRole.Operator, "", null, true, null);
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            var (error, generated) = _resetting is null
+                ? await Service.CreateAsync(_name ?? "", _role, _password, _mustChange, _role == UserRole.Admin ? null : _selected)
+                : await Service.ResetPasswordAsync(_resetting.Id, _password, _mustChange);
+            _nameError = error switch
+            {
+                UserError.NameTaken => L["UserNameTaken"].Value,
+                UserError.InvalidName => L["UserNameInvalid"].Value,
+                _ => null
+            };
+            _passwordError = error == UserError.WeakPassword ? L["PasswordTooShort"].Value : null;
+            if (_nameError is not null || _passwordError is not null) return;
+
+            if (error != UserError.None) Toast.Error(L[$"User{error}"]);
+            else if (generated is null) Toast.Success(L["Saved"]);
+            (_editing, _generated, _owner, _password) = (false, generated, _resetting?.Name ?? _name!.Trim(), null);
+        }
+        catch (ControllerException ex) { Toast.Error(L[$"Error{ex.Error}"]); }
+        await LoadAsync();
+    }
+
+    private async Task DisableTwoFactorAsync(UserRow user)
+    {
+        if (await Msg.Confirm(L["TwoFactorResetText", user.Name], L["TwoFactorDisable"], SmgMsgVariant.Danger, L["TwoFactorDisable"], dangerConfirm: true))
+            await ApplyAsync(Service.DisableTwoFactorAsync(user.Id));
+    }
+
+    private Task SetRoleAsync(UserRow user, UserRole role) => ApplyAsync(Service.SetRoleAsync(user.Id, role));
+
+    private async Task DeleteAsync(UserRow user)
+    {
+        if (await Msg.Confirm(L["DeleteUserText", user.Name], L["DeleteUser"], SmgMsgVariant.Danger, L["Remove"], dangerConfirm: true))
+            await ApplyAsync(Service.DeleteAsync(user.Id));
+    }
+
+    private async Task ApplyAsync(Task<UserError> change)
+    {
+        try
+        {
+            var error = await change;
+            if (error == UserError.None) Toast.Success(L["Saved"]);
+            else Toast.Error(L[$"User{error}"]);
+        }
+        catch (ControllerException ex) { Toast.Error(L[$"Error{ex.Error}"]); }
+        await LoadAsync();
+    }
+}

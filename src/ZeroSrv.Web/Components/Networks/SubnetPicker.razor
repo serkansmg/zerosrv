@@ -1,0 +1,69 @@
+@* Easy IPv4 range choice: common ranges, a random free one, or typed by hand. *@
+<div class="zs-picker">
+    <div>
+        <div class="zs-picker-label">@L["CommonRanges"]</div>
+        <div class="zs-presets" role="group" aria-label="@L["CommonRanges"]">
+            @foreach (var preset in Presets)
+            {
+                var text = preset.ToString();
+                var taken = _taken.Any(preset.Overlaps);
+                <button type="button" class="zs-preset @(text == Value ? "is-on" : "")" aria-pressed="@(text == Value ? "true" : "false")"
+                        @onclick="() => SetAsync(text)">
+                    <code>@text</code>
+                    <span>@(taken ? L["RangeTaken"] : L["AddressCount", preset.HostCount])</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    <div>
+        <div class="zs-picker-label">@L["RandomRange"]</div>
+        <div class="zs-random" role="group" aria-label="@L["RandomRange"]">
+            @foreach (var prefix in RandomSizes)
+            {
+                <SmgButton Variant="secondary" Size="sm" Icon="refresh-cw" OnClick="() => SetAsync(Ipv4Subnet.Random(prefix, _taken).ToString())">
+                    @L["DeviceCount", (1 << (32 - prefix)) - 2]
+                </SmgButton>
+            }
+        </div>
+    </div>
+
+    <SmgField Label="@L["ManualRange"]" State="@(Error is null ? "" : "error")" Message="@Error" Hint="@Preview">
+        <SmgInput Value="@Value" ValueChanged="SetAsync" Placeholder="10.147.20.0/24" aria-label="@L["ManualRange"]" />
+    </SmgField>
+</div>
+
+@code {
+    private static readonly int[] RandomSizes = [24, 23, 22, 21];
+    private static readonly List<Ipv4Subnet> Presets = Parse(
+    [
+        "10.147.17.0/24", "10.147.18.0/24", "10.147.19.0/24", "10.147.20.0/24",
+        "192.168.191.0/24", "192.168.192.0/24", "192.168.193.0/24", "172.27.0.0/16"
+    ]);
+
+    private List<Ipv4Subnet> _taken = [];
+
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>Ranges of other networks. A device joined to two overlapping networks cannot route to both.</summary>
+    [Parameter] public IEnumerable<string> Taken { get; set; } = [];
+
+    public static List<Ipv4Subnet> Parse(IEnumerable<string> ranges) =>
+        [.. ranges.Select(r => Ipv4Subnet.TryParse(r, out var subnet) ? subnet : null).OfType<Ipv4Subnet>()];
+
+    protected override void OnParametersSet() => _taken = Parse(Taken);
+
+    private string Preview
+    {
+        get
+        {
+            if (!Ipv4Subnet.TryParse(Value, out var subnet)) return L["SubnetHint"];
+            string text = L["RangePreview", subnet.FirstHost, subnet.LastHost, subnet.HostCount];
+            return _taken.Any(subnet.Overlaps) ? $"{text} {L["RangeOverlaps"]}" : text;
+        }
+    }
+
+    private Task SetAsync(string? value) => ValueChanged.InvokeAsync(value?.Trim());
+}

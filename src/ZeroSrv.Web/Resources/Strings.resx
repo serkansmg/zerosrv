@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu" xml:space="preserve"><value>Main menu</value></data>
+  <data name="Networks" xml:space="preserve"><value>Networks</value></data>
+  <data name="Users" xml:space="preserve"><value>Users</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="ControllerOnline" xml:space="preserve"><value>Controller online</value></data>
+  <data name="ControllerOffline" xml:space="preserve"><value>Controller offline</value></data>
+  <data name="ToggleTheme" xml:space="preserve"><value>Switch light/dark theme</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>Türkçe</value></data>
+  <data name="UnexpectedTitle" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="UnexpectedText" xml:space="preserve"><value>Reload the page and try again.</value></data>
+  <data name="NetworksIntro" xml:space="preserve"><value>The networks you can use.</value></data>
+  <data name="CreateNetwork" xml:space="preserve"><value>Create network</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Networks could not be loaded</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="AuthorizedMembers" xml:space="preserve"><value>Authorized members</value></data>
+  <data name="PendingApproval" xml:space="preserve"><value>Waiting for approval</value></data>
+  <data name="SearchNetworks" xml:space="preserve"><value>Search by name, ID or subnet</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>No network matches your search.</value></data>
+  <data name="NoNetworks" xml:space="preserve"><value>No networks yet. Create the first one.</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Unnamed" xml:space="preserve"><value>Unnamed</value></data>
+  <data name="NetworkId" xml:space="preserve"><value>Network ID</value></data>
+  <data name="CopyId" xml:space="preserve"><value>Copy network ID</value></data>
+  <data name="Copied" xml:space="preserve"><value>Network ID copied</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>The browser did not allow copying</value></data>
+  <data name="Subnet" xml:space="preserve"><value>Subnet</value></data>
+  <data name="SubnetHint" xml:space="preserve"><value>IPv4 subnet, for example 10.147.20.0/24</value></data>
+  <data name="Members" xml:space="preserve"><value>Members</value></data>
+  <data name="PendingCount" xml:space="preserve"><value>{0} waiting</value></data>
+  <data name="Access" xml:space="preserve"><value>Access</value></data>
+  <data name="Private" xml:space="preserve"><value>Private</value></data>
+  <data name="Public" xml:space="preserve"><value>Open to anyone</value></data>
+  <data name="NamePlaceholder" xml:space="preserve"><value>For example, Office</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>Enter a name</value></data>
+  <data name="SubnetInvalid" xml:space="preserve"><value>Enter a valid subnet, from /8 to /30</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Create" xml:space="preserve"><value>Create</value></data>
+  <data name="NetworkCreated" xml:space="preserve"><value>{0} created</value></data>
+  <data name="ErrorUnreachable" xml:space="preserve"><value>The controller did not respond.</value></data>
+  <data name="ErrorUnauthorized" xml:space="preserve"><value>The controller rejected the access token.</value></data>
+  <data name="ErrorNotFound" xml:space="preserve"><value>The controller could not find this record.</value></data>
+  <data name="ErrorFailed" xml:space="preserve"><value>The controller returned an unexpected response.</value></data>
+  <data name="NotFoundTitle" xml:space="preserve"><value>Page not found</value></data>
+  <data name="BackToNetworks" xml:space="preserve"><value>Back to networks</value></data>
+  <data name="TabMembers" xml:space="preserve"><value>Members</value></data>
+  <data name="TabAddresses" xml:space="preserve"><value>IP and routes</value></data>
+  <data name="TabSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="NetworkNotFound" xml:space="preserve"><value>Network not found</value></data>
+  <data name="NetworkLoadFailed" xml:space="preserve"><value>The network could not be loaded</value></data>
+  <data name="MembersLoadFailed" xml:space="preserve"><value>Members could not be loaded</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Change" xml:space="preserve"><value>Change</value></data>
+  <data name="SearchMembers" xml:space="preserve"><value>Search by name, ID or IP</value></data>
+  <data name="Member" xml:space="preserve"><value>Member</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="WaitingApproval" xml:space="preserve"><value>Waiting for approval</value></data>
+  <data name="ConnectionOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="ConnectionDirect" xml:space="preserve"><value>Online</value></data>
+  <data name="ConnectionRelayed" xml:space="preserve"><value>Online, relayed</value></data>
+  <data name="IpAddresses" xml:space="preserve"><value>IP addresses</value></data>
+  <data name="StaleIp" xml:space="preserve"><value>Outside the network's ranges, so it is not used</value></data>
+  <data name="PhysicalAddress" xml:space="preserve"><value>Physical address</value></data>
+  <data name="Version" xml:space="preserve"><value>Version</value></data>
+  <data name="AuthorizeMember" xml:space="preserve"><value>Allow {0}</value></data>
+  <data name="EditMember" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="RemoveMember" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="RemoveMemberText" xml:space="preserve"><value>The member's name and IP addresses are deleted. If the device is still joined, it shows up again and waits for approval.</value></data>
+  <data name="MemberAuthorized" xml:space="preserve"><value>{0} can now use the network</value></data>
+  <data name="MemberBlocked" xml:space="preserve"><value>{0} can no longer use the network</value></data>
+  <data name="MemberRemoved" xml:space="preserve"><value>{0} removed</value></data>
+  <data name="NoMemberMatch" xml:space="preserve"><value>No member matches your search.</value></data>
+  <data name="NoMembers" xml:space="preserve"><value>No members yet. Run this on a device to join:</value></data>
+  <data name="EditMemberTitle" xml:space="preserve"><value>Edit member</value></data>
+  <data name="MemberIpHint" xml:space="preserve"><value>Separate with commas. Leave empty for automatic assignment.</value></data>
+  <data name="IpInvalid" xml:space="preserve"><value>{0} is not a valid IP address</value></data>
+  <data name="IpOutsideRoutes" xml:space="preserve"><value>{0} is outside the network's ranges</value></data>
+  <data name="IpInUse" xml:space="preserve"><value>{0} belongs to {1}</value></data>
+  <data name="Bridge" xml:space="preserve"><value>Bridge</value></data>
+  <data name="BridgeHint" xml:space="preserve"><value>Lets this device connect another physical network.</value></data>
+  <data name="CommonRanges" xml:space="preserve"><value>Common ranges</value></data>
+  <data name="RangeTaken" xml:space="preserve"><value>Used by another network</value></data>
+  <data name="AddressCount" xml:space="preserve"><value>{0:N0} addresses</value></data>
+  <data name="RandomRange" xml:space="preserve"><value>Pick a random free range</value></data>
+  <data name="DeviceCount" xml:space="preserve"><value>{0:N0} devices</value></data>
+  <data name="ManualRange" xml:space="preserve"><value>Selected range</value></data>
+  <data name="RangePreview" xml:space="preserve"><value>{0} – {1}, {2:N0} addresses.</value></data>
+  <data name="RangeOverlaps" xml:space="preserve"><value>Overlaps with another network.</value></data>
+  <data name="NetworkRange" xml:space="preserve"><value>Network IP range</value></data>
+  <data name="NetworkRangeHint" xml:space="preserve"><value>Members get their addresses from this range.</value></data>
+  <data name="NoRange" xml:space="preserve"><value>No IPv4 range</value></data>
+  <data name="AutoAssign" xml:space="preserve"><value>Assign IPs automatically</value></data>
+  <data name="AutoAssignHint" xml:space="preserve"><value>New members get a free address from the pools.</value></data>
+  <data name="ChangeRange" xml:space="preserve"><value>Change IP range</value></data>
+  <data name="RangeWarning" xml:space="preserve"><value>Current addresses of {0:N0} members will stop working. They get a new one the next time they contact the controller.</value></data>
+  <data name="Pools" xml:space="preserve"><value>Address pools</value></data>
+  <data name="PoolsHint" xml:space="preserve"><value>Addresses that can be assigned automatically.</value></data>
+  <data name="NoPools" xml:space="preserve"><value>No pools, so nothing is assigned automatically.</value></data>
+  <data name="AddPool" xml:space="preserve"><value>Add address pool</value></data>
+  <data name="FirstAddress" xml:space="preserve"><value>First address</value></data>
+  <data name="LastAddress" xml:space="preserve"><value>Last address</value></data>
+  <data name="PoolInvalid" xml:space="preserve"><value>Enter a valid first and last address</value></data>
+  <data name="PoolOutsideRoutes" xml:space="preserve"><value>The pool must be inside one of the network's own ranges</value></data>
+  <data name="Routes" xml:space="preserve"><value>Routes</value></data>
+  <data name="RoutesHint" xml:space="preserve"><value>Ranges that members reach through this network.</value></data>
+  <data name="NoRoutes" xml:space="preserve"><value>No routes.</value></data>
+  <data name="ThisNetwork" xml:space="preserve"><value>This network</value></data>
+  <data name="Via" xml:space="preserve"><value>via {0}</value></data>
+  <data name="AddRoute" xml:space="preserve"><value>Add route</value></data>
+  <data name="RouteTarget" xml:space="preserve"><value>Target range</value></data>
+  <data name="RouteTargetHint" xml:space="preserve"><value>For example, the office network behind a member</value></data>
+  <data name="Gateway" xml:space="preserve"><value>Gateway</value></data>
+  <data name="GatewayHint" xml:space="preserve"><value>IP address of the member that forwards. Leave empty for a range of this network.</value></data>
+  <data name="RouteInvalid" xml:space="preserve"><value>Enter a valid range and gateway</value></data>
+  <data name="RouteExists" xml:space="preserve"><value>This range already has a route</value></data>
+  <data name="RemoveLocalRouteText" xml:space="preserve"><value>Members lose their addresses in this range.</value></data>
+  <data name="DnsHint" xml:space="preserve"><value>Name servers sent to members.</value></data>
+  <data name="DnsDomain" xml:space="preserve"><value>Domain</value></data>
+  <data name="DnsServers" xml:space="preserve"><value>Servers</value></data>
+  <data name="DnsServersHint" xml:space="preserve"><value>Up to 4 IP addresses, separated with commas. Clear both fields to turn DNS off.</value></data>
+  <data name="DnsInvalid" xml:space="preserve"><value>Enter a valid domain and server addresses</value></data>
+  <data name="General" xml:space="preserve"><value>General</value></data>
+  <data name="MtuHint" xml:space="preserve"><value>Default 2800</value></data>
+  <data name="MtuInvalid" xml:space="preserve"><value>Enter a number from {0} to {1}</value></data>
+  <data name="PrivateNetwork" xml:space="preserve"><value>Private network</value></data>
+  <data name="PrivateNetworkHint" xml:space="preserve"><value>New members wait for your approval.</value></data>
+  <data name="MakePublic" xml:space="preserve"><value>Open to anyone</value></data>
+  <data name="MakePublicText" xml:space="preserve"><value>Anyone who knows the network ID can join without approval.</value></data>
+  <data name="Broadcast" xml:space="preserve"><value>Broadcast</value></data>
+  <data name="BroadcastHint" xml:space="preserve"><value>Needed for device discovery on the network.</value></data>
+  <data name="Rfc4193Hint" xml:space="preserve"><value>One private IPv6 address per member.</value></data>
+  <data name="SixPlaneHint" xml:space="preserve"><value>An IPv6 block per member, useful for containers.</value></data>
+  <data name="Ipv6Pool" xml:space="preserve"><value>From pools</value></data>
+  <data name="Ipv6PoolHint" xml:space="preserve"><value>Needs an IPv6 route and pool.</value></data>
+  <data name="DeleteNetwork" xml:space="preserve"><value>Delete network</value></data>
+  <data name="DeleteNetworkHint" xml:space="preserve"><value>Deletes the network with all its members and settings.</value></data>
+  <data name="DeleteWarning" xml:space="preserve"><value>{0:N0} members will be disconnected. This cannot be undone.</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Type {0} to confirm</value></data>
+  <data name="DeleteMismatch" xml:space="preserve"><value>The name does not match</value></data>
+  <data name="NetworkDeleted" xml:space="preserve"><value>{0} deleted</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="UserName" xml:space="preserve"><value>User name</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="PasswordAgain" xml:space="preserve"><value>Password again</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>At least 12 characters. A sentence works well.</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>The passwords do not match</value></data>
+  <data name="PasswordSame" xml:space="preserve"><value>The new password must be different</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>The password must have at least 12 characters</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="CurrentPasswordWrong" xml:space="preserve"><value>The current password is wrong</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="MustChangePassword" xml:space="preserve"><value>Your password is temporary. Choose your own to continue.</value></data>
+  <data name="SignInFailed" xml:space="preserve"><value>Wrong user name or password. After several attempts, wait 5 minutes.</value></data>
+  <data name="PlainHttp" xml:space="preserve"><value>This connection is not encrypted. Your password can be read on the network.</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>Set up ZeroSrv</value></data>
+  <data name="SetupIntro" xml:space="preserve"><value>Create the administrator account. The setup code is in the server log:</value></data>
+  <data name="SetupCode" xml:space="preserve"><value>Setup code</value></data>
+  <data name="SetupCodeWrong" xml:space="preserve"><value>The setup code is wrong</value></data>
+  <data name="SetupFinish" xml:space="preserve"><value>Create administrator</value></data>
+  <data name="UserNameInvalid" xml:space="preserve"><value>Use letters, digits and . - _ @ only</value></data>
+  <data name="UserNameTaken" xml:space="preserve"><value>This user name is taken</value></data>
+  <data name="ForbiddenTitle" xml:space="preserve"><value>No access</value></data>
+  <data name="ErrorForbidden" xml:space="preserve"><value>Your account is not allowed to do this.</value></data>
+  <data name="UsersIntro" xml:space="preserve"><value>People who can sign in to this panel.</value></data>
+  <data name="AddUser" xml:space="preserve"><value>Add user</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="RoleAdmin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="RoleOperator" xml:space="preserve"><value>Operator</value></data>
+  <data name="RoleViewer" xml:space="preserve"><value>Viewer</value></data>
+  <data name="RoleAdminHint" xml:space="preserve"><value>Can do everything, including users and deleting networks.</value></data>
+  <data name="RoleOperatorHint" xml:space="preserve"><value>Can create and edit networks and members.</value></data>
+  <data name="RoleViewerHint" xml:space="preserve"><value>Can only look.</value></data>
+  <data name="LastSignIn" xml:space="preserve"><value>Last sign-in</value></data>
+  <data name="Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="ActiveUser" xml:space="preserve"><value>Allow {0} to sign in</value></data>
+  <data name="You" xml:space="preserve"><value>You</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Reset password</value></data>
+  <data name="ResetPasswordText" xml:space="preserve"><value>{0} is signed out and signs in with the new password.</value></data>
+  <data name="DeleteUser" xml:space="preserve"><value>Remove user</value></data>
+  <data name="DeleteUserText" xml:space="preserve"><value>{0} is signed out and can no longer sign in.</value></data>
+  <data name="TemporaryPasswordText" xml:space="preserve"><value>Give this password to {0}. It is shown only once and must be changed at first sign-in.</value></data>
+  <data name="Done" xml:space="preserve"><value>Done</value></data>
+  <data name="UserOwnAccount" xml:space="preserve"><value>You cannot change your own account here</value></data>
+  <data name="UserNotFound" xml:space="preserve"><value>The user no longer exists</value></data>
+  <data name="Account" xml:space="preserve"><value>Account</value></data>
+  <data name="ControllerAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Your account can only view this network.</value></data>
+  <data name="TabRules" xml:space="preserve"><value>Traffic rules</value></data>
+  <data name="RulesTitle" xml:space="preserve"><value>Traffic rules</value></data>
+  <data name="RulesHint" xml:space="preserve"><value>Checked from top to bottom on every member; the first match decides. Traffic that no rule accepts is dropped.</value></data>
+  <data name="RulesDocs" xml:space="preserve"><value>Rule language</value></data>
+  <data name="RulesChangedOutside" xml:space="preserve"><value>These rules were changed outside this panel. Shown here is what the controller applies now.</value></data>
+  <data name="RulesUnreadable" xml:space="preserve"><value>These rules use something this editor cannot show. Saving replaces them.</value></data>
+  <data name="RulesEmptyConfirm" xml:space="preserve"><value>No rule accepts anything, so all traffic on this network stops. Save anyway?</value></data>
+  <data name="RulesStop" xml:space="preserve"><value>Stop all traffic</value></data>
+  <data name="RulesExample" xml:space="preserve"><value>Start from an example</value></data>
+  <data name="RulesExampleDefault" xml:space="preserve"><value>Allow everything</value></data>
+  <data name="RulesExampleWeb" xml:space="preserve"><value>SSH and web only</value></data>
+  <data name="RulesExampleTeams" xml:space="preserve"><value>Teams kept apart</value></data>
+  <data name="RulesUsed" xml:space="preserve"><value>Tags and capabilities are assigned under Members, in each member's edit window.</value></data>
+  <data name="RuleErrorAt" xml:space="preserve"><value>Line {0}: {1}</value></data>
+  <data name="RuleUnexpectedEnd" xml:space="preserve"><value>something is missing before ";" or the end</value></data>
+  <data name="RuleUnexpectedWord" xml:space="preserve"><value>"{0}" is not expected here</value></data>
+  <data name="RuleUnknownName" xml:space="preserve"><value>"{0}" is not defined above</value></data>
+  <data name="RuleBadValue" xml:space="preserve"><value>"{0}" is not a valid value</value></data>
+  <data name="RuleBadName" xml:space="preserve"><value>"{0}" cannot be used as a name</value></data>
+  <data name="RuleDuplicateName" xml:space="preserve"><value>"{0}" is already defined</value></data>
+  <data name="RuleDuplicateId" xml:space="preserve"><value>the ID {0} is already used</value></data>
+  <data name="RuleMissingId" xml:space="preserve"><value>"{0}" needs an id</value></data>
+  <data name="RuleLeadingOperator" xml:space="preserve"><value>the first condition cannot start with "{0}"</value></data>
+  <data name="RuleMacroArguments" xml:space="preserve"><value>"{0}" was given the wrong number of values</value></data>
+  <data name="RuleMacroTooDeep" xml:space="preserve"><value>"{0}" includes too many macros</value></data>
+  <data name="RuleTooManyRules" xml:space="preserve"><value>too many rules (limit 1024)</value></data>
+  <data name="RuleTooManyCapabilityRules" xml:space="preserve"><value>too many rules in one capability (limit 64)</value></data>
+  <data name="RuleTooManyDefinitions" xml:space="preserve"><value>too many tags or capabilities (limit 128)</value></data>
+  <data name="MembersWaiting" xml:space="preserve"><value>{0} members are waiting for approval</value></data>
+  <data name="ApproveAll" xml:space="preserve"><value>Approve all</value></data>
+  <data name="ApproveAllText" xml:space="preserve"><value>These members get access: {0}</value></data>
+  <data name="Tag" xml:space="preserve"><value>Tag: {0}</value></data>
+  <data name="TagInvalid" xml:space="preserve"><value>Not a valid value for this tag</value></data>
+  <data name="TagNumberHint" xml:space="preserve"><value>A number. Empty: the default from the rules.</value></data>
+  <data name="TagNamesHint" xml:space="preserve"><value>One of: {0}. Empty: the default from the rules.</value></data>
+  <data name="TagFlagHint" xml:space="preserve"><value>One or more of: {0}. Empty: the default from the rules.</value></data>
+  <data name="CapabilityHint" xml:space="preserve"><value>A capability from the traffic rules.</value></data>
+  <data name="Backup" xml:space="preserve"><value>Backup</value></data>
+  <data name="BackupHint" xml:space="preserve"><value>Contains the controller's identity, all networks, members and rules. Panel users are not included. With this file and its password, anyone can take over your networks.</value></data>
+  <data name="BackupPassword" xml:space="preserve"><value>Backup password</value></data>
+  <data name="BackupPasswordHint" xml:space="preserve"><value>At least 12 characters. It cannot be recovered, so keep it safe.</value></data>
+  <data name="BackupDownload" xml:space="preserve"><value>Download backup</value></data>
+  <data name="BackupFile" xml:space="preserve"><value>Backup file</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="RestoreHint" xml:space="preserve"><value>Replaces the identity and all networks of this controller. Network IDs stay the same, so members reconnect on their own. The old server must be off: two controllers with the same identity break the networks.</value></data>
+  <data name="RestoreConfirm" xml:space="preserve"><value>Replace everything on this controller</value></data>
+  <data name="RestoreOk" xml:space="preserve"><value>Backup accepted. The controller restarts with it in a few seconds.</value></data>
+  <data name="RestoreWrongPassword" xml:space="preserve"><value>The password is wrong or the file is damaged</value></data>
+  <data name="RestoreNotABackup" xml:space="preserve"><value>This is not a ZeroSrv backup</value></data>
+  <data name="RestoreInvalid" xml:space="preserve"><value>The backup's content is not valid; nothing was changed</value></data>
+  <data name="RestoreBusy" xml:space="preserve"><value>A restore is already in progress</value></data>
+  <data name="RelayedHint" xml:space="preserve"><value>Reached through a relay server. A device that was switched off can stay here for about 9 minutes.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>The backup could not be restored and nothing changed. Free some disk space and try again.</value></data>
+  <data name="AddMember" xml:space="preserve"><value>Add member</value></data>
+  <data name="AddMemberHint" xml:space="preserve"><value>The device needs no approval when it joins.</value></data>
+  <data name="DeviceId" xml:space="preserve"><value>Device ID</value></data>
+  <data name="DeviceIdHint" xml:space="preserve"><value>10 characters. Shown in the ZeroTier app, or by "zerotier-cli info" on the device.</value></data>
+  <data name="DeviceIdInvalid" xml:space="preserve"><value>Enter the 10-character device ID (0-9, a-f)</value></data>
+  <data name="MemberAdded" xml:space="preserve"><value>{0} added</value></data>
+  <data name="ErrorAlreadyExists" xml:space="preserve"><value>This device is already on the network.</value></data>
+  <data name="MembersTotal" xml:space="preserve"><value>{0:N0} devices</value></data>
+  <data name="MembersOnline" xml:space="preserve"><value>{0:N0} online</value></data>
+  <data name="MembersOffline" xml:space="preserve"><value>{0:N0} offline</value></data>
+  <data name="MembersPending" xml:space="preserve"><value>{0:N0} waiting for approval</value></data>
+  <data name="TwoFactor" xml:space="preserve"><value>Two-step sign-in</value></data>
+  <data name="TwoFactorShort" xml:space="preserve"><value>Two-step</value></data>
+  <data name="TwoFactorPrompt" xml:space="preserve"><value>Enter the code from your authenticator app, or a recovery code.</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="CodeWrong" xml:space="preserve"><value>The code is wrong or was already used</value></data>
+  <data name="CodeOrRecovery" xml:space="preserve"><value>From the app, or a recovery code</value></data>
+  <data name="TwoFactorOn" xml:space="preserve"><value>Two-step sign-in is on.</value></data>
+  <data name="RecoveryCodesText" xml:space="preserve"><value>If you lose your phone, each of these codes signs you in once. Keep them somewhere safe; they are not shown again.</value></data>
+  <data name="RecoveryCodesSaved" xml:space="preserve"><value>I saved the codes</value></data>
+  <data name="TwoFactorDisableText" xml:space="preserve"><value>It is on. {0} recovery codes are left. For new codes, turn it off and on again.</value></data>
+  <data name="TwoFactorDisable" xml:space="preserve"><value>Turn off two-step sign-in</value></data>
+  <data name="TwoFactorEnable" xml:space="preserve"><value>Turn on</value></data>
+  <data name="TwoFactorManage" xml:space="preserve"><value>Manage</value></data>
+  <data name="TwoFactorIsOn" xml:space="preserve"><value>On</value></data>
+  <data name="TwoFactorIsOff" xml:space="preserve"><value>Off. A code from your phone is asked after the password.</value></data>
+  <data name="TwoFactorSetupText" xml:space="preserve"><value>Scan the QR code with an authenticator app (Google Authenticator, 1Password, Aegis…), then enter the code it shows.</value></data>
+  <data name="QrCode" xml:space="preserve"><value>QR code for the authenticator app</value></data>
+  <data name="QrCodeManual" xml:space="preserve"><value>Cannot scan it?</value></data>
+  <data name="TwoFactorResetText" xml:space="preserve"><value>{0} is signed out and can then sign in with the password alone.</value></data>
+  <data name="UserPasswordHint" xml:space="preserve"><value>At least 12 characters. Leave empty to generate one.</value></data>
+  <data name="MustChange" xml:space="preserve"><value>Change at first sign-in</value></data>
+  <data name="MustChangeHint" xml:space="preserve"><value>Then only the user knows the password.</value></data>
+  <data name="GeneratedPasswordText" xml:space="preserve"><value>Give this password to {0}. It is shown only once.</value></data>
+  <data name="Ban" xml:space="preserve"><value>Ban</value></data>
+  <data name="Unban" xml:space="preserve"><value>Lift ban</value></data>
+  <data name="Banned" xml:space="preserve"><value>Banned</value></data>
+  <data name="BannedDevices" xml:space="preserve"><value>Banned ({0:N0})</value></data>
+  <data name="BanMember" xml:space="preserve"><value>Ban {0}</value></data>
+  <data name="UnbanMember" xml:space="preserve"><value>Lift the ban on {0}</value></data>
+  <data name="BanMemberText" xml:space="preserve"><value>The device loses access to this network, leaves the list and no longer waits for approval. You can lift the ban later.</value></data>
+  <data name="MemberBanned" xml:space="preserve"><value>{0} banned</value></data>
+  <data name="MemberUnbanned" xml:space="preserve"><value>{0} is waiting for approval again</value></data>
+  <data name="ErrorBanned" xml:space="preserve"><value>This device is banned on this network. Lift the ban first.</value></data>
+  <data name="ErrorHasBans" xml:space="preserve"><value>This network has banned devices, and a public network would let them in. Lift the bans first.</value></data>
+  <data name="ErrorPublicNetwork" xml:space="preserve"><value>A public network lets everyone in, so nobody can be banned. Make it private first.</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="AllNetworks" xml:space="preserve"><value>All networks</value></data>
+  <data name="AllNetworksHint" xml:space="preserve"><value>Including networks added later. When off, the user sees only the ones you pick and cannot create networks.</value></data>
+  <data name="NetworkCount" xml:space="preserve"><value>{0:N0} networks</value></data>
+  <data name="NetworkAccessText" xml:space="preserve"><value>The networks {0} can use, with the rights of their role. Saving signs the user out.</value></data>
+  <data name="Transfer" xml:space="preserve"><value>Export and import</value></data>
+  <data name="Export" xml:space="preserve"><value>Export</value></data>
+  <data name="Import" xml:space="preserve"><value>Import</value></data>
+  <data name="ExportNetwork" xml:space="preserve"><value>Export settings</value></data>
+  <data name="ExportNetworkHint" xml:space="preserve"><value>IP range, routes, DNS, IPv6, access and traffic rules in one file. Members are not included; the backup under Settings has them.</value></data>
+  <data name="ImportNetwork" xml:space="preserve"><value>Import settings</value></data>
+  <data name="ImportNetworkHint" xml:space="preserve"><value>Replaces this network's settings and rules with those in the file. Its name, ID and members stay.</value></data>
+  <data name="ImportText" xml:space="preserve"><value>Settings of "{0}" with the routes {1}. They replace this network's settings and traffic rules. Members with an address outside these routes lose their connection until they get a new one.</value></data>
+  <data name="ImportPublicText" xml:space="preserve"><value>The network becomes public: every device gets in without approval.</value></data>
+  <data name="ImportInvalid" xml:space="preserve"><value>This is not a network settings file, or something in it is not valid. Nothing was changed.</value></data>
+  <data name="ImportNoRules" xml:space="preserve"><value>The file has no traffic rules; they stayed as they were.</value></data>
+  <data name="BackupFileHint" xml:space="preserve"><value>The .zsb file you downloaded under Backup</value></data>
+</root>

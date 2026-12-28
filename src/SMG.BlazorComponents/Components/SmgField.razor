@@ -1,0 +1,45 @@
+@* SMG.BlazorComponents/Components/SmgField.razor — label + control + hint/validation message wrapper. Ported from VA1 .va-field. *@
+@namespace SMG.BlazorComponents
+
+<div class="smg-field @StateClass @CssClass">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="smg-field__label">
+            @Label
+            @if (Required)
+            {
+                <span class="smg-field__req">*</span>
+            }
+        </label>
+    }
+
+    @ChildContent
+
+    @if (!string.IsNullOrEmpty(Message))
+    {
+        <div class="smg-field__msg">
+            <SmgIcon Name="@MsgIcon" Size="13" />
+            <span>@Message</span>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(Hint))
+    {
+        <div class="smg-field__hint">@Hint</div>
+    }
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public string? Message { get; set; }
+
+    /// <summary>"" · error · success — colors the message + the contained control's border.</summary>
+    [Parameter] public string State { get; set; } = "";
+
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    private string StateClass => State switch { "error" => "smg-field--error", "success" => "smg-field--success", _ => "" };
+    private string MsgIcon => State switch { "success" => "check-circle", _ => "alert-circle" };
+}

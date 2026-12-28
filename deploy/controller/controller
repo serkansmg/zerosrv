@@ -1,0 +1,74 @@
+#!/bin/sh
+# Controller'ı çalıştırır; panel bir yedek bıraktığında durdurur, yedeği yerine koyar ve yeniden başlatır.
+# Kimlik kaybı tüm ağların kaybıdır: her adım yarıda kesilebilir, sonraki açılışta kaldığı yerden sürer.
+set -u
+umask 077
+home=/data/controller
+inbox=/data/restore
+
+# Bağlanan klasörü Docker root adına açar. Sahibi panelle ortak kullanıcı (1654) yapılır, sonra root bırakılır.
+if [ "$(id -u)" = 0 ]; then
+    chown -Rh 1654:1654 /data && chmod 700 /data || exit 1
+    exec setpriv --reuid=1654 --regid=1654 --clear-groups --inh-caps=-all --bounding-set=-all --no-new-privs "$0"
+fi
+mkdir -p "$home" "$inbox" || exit 1
+new="$home/restore.new"
+old="$home/restore.old"
+
+start() { zerotier-one -U "$home" & pid=$!; }
+stop() { kill -TERM "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; }
+
+# 1. Yedeği eksiksiz kopyala. Olmazsa (ör. disk dolu) mevcut verilere hiç dokunulmaz.
+prepare() {
+    # "done" yalnızca kopya tamamken vardır; eskisi kalmışsa yarım kopya tam sanılmasın.
+    rm -rf "$inbox/done" "$home/restore.tmp" || return 1
+    if cp -R "$inbox/ready" "$home/restore.tmp" && mkdir -p "$home/restore.tmp/controller.d" \
+        && [ -s "$home/restore.tmp/identity.secret" ] && [ -s "$home/restore.tmp/identity.public" ]; then
+        # Yeniden adlandırma atomiktir: yarım silinmiş bir yedek tekrar uygulanamaz.
+        mv "$inbox/ready" "$inbox/done" && mv "$home/restore.tmp" "$new" && rm -rf "$inbox/done"
+        return
+    fi
+    rm -rf "$home/restore.tmp" "$inbox/failed"
+    mv "$inbox/ready" "$inbox/failed"
+    echo "HATA: yedek kopyalanamadı, hiçbir şey değişmedi. Disk alanını kontrol edip yeniden dene." >&2
+    return 1
+}
+
+# 2. Eskiyi kenara al, yeniyi yerine koy. Aynı diskte yalnızca yeniden adlandırma.
+swap() {
+    mkdir -p "$old" "$home/before-restore" || return 1
+    for item in identity.secret identity.public controller.d; do
+        [ -e "$new/$item" ] || continue
+        if [ -e "$home/$item" ]; then
+            [ ! -e "$old/$item" ] || return 1
+            mv "$home/$item" "$old/$item" || return 1
+        fi
+        mv "$new/$item" "$home/$item" || return 1
+    done
+    kept=$(mktemp -d "$home/before-restore/$(date -u +%Y%m%dT%H%M%SZ).XXXXXX") || return 1
+    mv "$old" "$kept/data" || return 1
+    rm -rf "$new"
+    sync
+    echo "Yedek geri yüklendi. Önceki veriler: $kept/data"
+}
+
+# Kopya tamamlanmış ama adı değişmeden kesilmişse oradan sürdür.
+[ -d "$new" ] || [ ! -d "$inbox/done" ] || [ ! -d "$home/restore.tmp" ] || mv "$home/restore.tmp" "$new" || exit 1
+# Yarıda kalmış bir değişim bitmeden başlatılmaz; controller yeni bir kimlik üretirdi.
+[ ! -d "$new" ] || swap || exit 1
+[ ! -d "$inbox/ready" ] || ! prepare || swap || exit 1
+# Yönetim API'sine yalnızca Docker ağından erişilir; port dışarı açılmaz.
+cat > "$home/local.conf" <<'EOF'
+{"settings": {"allowManagementFrom": ["127.0.0.1/32", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"], "portMappingEnabled": false}}
+EOF
+trap 'stop; exit 0' TERM INT
+start
+while kill -0 "$pid" 2>/dev/null; do
+    if [ -d "$inbox/ready" ] && prepare; then
+        stop
+        swap || exit 1
+        start
+    fi
+    sleep 1 & wait $!
+done
+wait "$pid"

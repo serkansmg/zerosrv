@@ -1,0 +1,16 @@
+#!/bin/sh
+# ZeroTier'i resmi apt deposundan kurar: install-zerotier SÜRÜM. İmajı derleyen kişinin makinesinde çalışır;
+# ZeroSrv ZeroTier dağıtmaz.
+set -eu
+apt-get update
+apt-get install -y --no-install-recommends ca-certificates curl
+curl -fsSL "https://raw.githubusercontent.com/zerotier/ZeroTierOne/main/doc/contact%40zerotier.com.gpg" -o /usr/share/keyrings/zerotier.asc
+echo "deb [signed-by=/usr/share/keyrings/zerotier.asc] https://download.zerotier.com/debian/trixie trixie main" > /etc/apt/sources.list.d/zerotier.list
+apt-get update
+# Paket kurulurken servis başlamasın; yoksa imaja bir kimlik gömülürdü.
+printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d
+chmod +x /usr/sbin/policy-rc.d
+apt-get install -y --no-install-recommends zerotier-one="$1"
+rm -rf /var/lib/apt/lists/* /var/lib/zerotier-one
+# zerotier-cli verileri burada arar.
+ln -s /data/controller /var/lib/zerotier-one

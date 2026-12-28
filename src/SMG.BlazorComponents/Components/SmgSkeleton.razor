@@ -1,0 +1,17 @@
+@* SMG.BlazorComponents/Components/SmgSkeleton.razor — shimmer loading placeholder. *@
+@namespace SMG.BlazorComponents
+
+<span class="smg-skeleton smg-skeleton--@Variant @CssClass" style="@WidthVar" aria-hidden="true"></span>
+
+@code {
+    /// <summary>line · title · block · circle · avatar</summary>
+    [Parameter] public string Variant { get; set; } = "line";
+
+    /// <summary>Optional explicit width (e.g. "120px" / "60%"); falls back to the variant default.
+    /// Passed as the <c>--smg-sk-w</c> CSS data variable.</summary>
+    [Parameter] public string? Width { get; set; }
+
+    [Parameter] public string? CssClass { get; set; }
+
+    private string? WidthVar => string.IsNullOrEmpty(Width) ? null : $"--smg-sk-w:{Width}";
+}

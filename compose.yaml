@@ -1,0 +1,24 @@
+name: zerosrv
+
+services:
+  controller:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "9993:9993/udp"           # devices connect here; open it in your firewall
+    volumes:
+      - ./data:/data
+
+  web:
+    image: smgteknik/zerosrv:2.2.0
+    restart: unless-stopped
+    depends_on: [controller]
+    ports:
+      - "127.0.0.1:8080:8080"     # the panel, only from this machine
+    environment:
+      ADMIN_USER: admin
+      ADMIN_PASSWORD: ""          # at least 12 characters
+      TZ: Europe/Istanbul
+    volumes:
+      - ./data:/data
+      - ./data/controller:/data/controller:ro

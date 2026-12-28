@@ -1,0 +1,19 @@
+macro allowtcp($port)
+  accept ipprotocol tcp and dport $port ; ;
+tag department id 1000 enum 100 sales enum 200 engineering default 0;
+tag clearance id 1 default 0 flag 0 staging flag 4 executive;
+drop not ethertype ipv4 and not ethertype arp and not ethertype ipv6 and not ethertype wol and not ethertype rarp and not ethertype atalk and not ethertype aarp and not ethertype ipx_a and not ethertype ipx_b or not chr ipauth;
+accept dport 22 or dport 80-90 or sport 443 and ipprotocol tcp;
+accept tdiff department 0 and tand clearance 1 and tor clearance executive and txor clearance 3 and teq department sales and tseq department 5 and treq department 6;
+tee 128 deadbeef11 chr inbound and chr multicast or chr broadcast or chr tcp_fin or chr tcp_syn or chr tcp_rst or chr tcp_psh or chr tcp_ack or chr tcp_urg or chr tcp_ece or chr tcp_cwr or chr tcp_ns or chr tcp_rs2 or chr tcp_rs1 or chr tcp_rs0;
+watch 64 deadbeef11 random 0.1;
+tee -1 deadbeef11;
+redirect deadbeef11 dport 80;
+break ipsrc 10.0.0.0/8 and ipdest fd00::/8 and ipdest 10.1.1.1/32;
+break macsrc aa:bb:cc:dd:ee:ff and macdest 01:02:03:04:05:06 and ztsrc 1122334455 and ztdest 1122334455;
+break iptos 255 3-7 and icmp 8 0 and icmp 3 -1 and framesize 100-200;
+break ipprotocol 1 or ipprotocol igmp or ipprotocol ipip or ipprotocol egp or ipprotocol igp or ipprotocol udp or ipprotocol rdp or ipprotocol esp or ipprotocol ah or ipprotocol icmp6 or ipprotocol l2tp or ipprotocol sctp or ipprotocol udplite;
+cap superuser id 1000 accept; ;
+cap blocked id 800 drop chr tcp_syn; ;
+include allowtcp(80)
+accept;

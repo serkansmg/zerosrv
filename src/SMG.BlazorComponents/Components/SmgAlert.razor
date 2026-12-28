@@ -1,0 +1,43 @@
+@* SMG.BlazorComponents/Components/SmgAlert.razor — inline alert block (info/success/warning/danger). Ported from VA1 VaAlert. *@
+@namespace SMG.BlazorComponents
+
+<div class="smg-alert smg-alert--@Variant @CssClass" role="alert">
+    <SmgIcon Name="@IconName" Size="18" Class="smg-alert__icon" />
+    <div class="smg-alert__body">
+        @if (!string.IsNullOrEmpty(Title))
+        {
+            <div class="smg-alert__title">@Title</div>
+        }
+        <div class="smg-alert__text">@ChildContent</div>
+    </div>
+    @if (Dismissible)
+    {
+        <button type="button" class="smg-alert__close" aria-label="@SmgTexts.Close" @onclick="OnDismiss">
+            <SmgIcon Name="x" Size="14" />
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>info · success · warning · danger</summary>
+    [Parameter] public string Variant { get; set; } = "info";
+
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>Override the default per-variant icon.</summary>
+    [Parameter] public string? Icon { get; set; }
+
+    [Parameter] public bool Dismissible { get; set; }
+    [Parameter] public EventCallback OnDismiss { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    private string IconName => Icon ?? Variant switch
+    {
+        "success" => "check-circle",
+        "warning" => "alert-triangle",
+        "danger"  => "alert-triangle",
+        _          => "alert-circle"
+    };
+}

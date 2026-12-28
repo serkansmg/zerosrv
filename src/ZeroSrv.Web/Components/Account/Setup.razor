@@ -1,0 +1,74 @@
+@page "/setup"
+@attribute [AllowAnonymous]
+@inject SetupService SetupService
+@inject SignInManager<AppUser> SignIn
+@inject NavigationManager Nav
+
+<PageTitle>@L["SetupTitle"] · ZeroSrv</PageTitle>
+<h1>@L["SetupTitle"]</h1>
+<p>@L["SetupIntro"]</p>
+<pre><code>docker compose logs web | grep "setup code"</code></pre>
+
+@if (_error is not null)
+{
+    <div role="alert"><SmgAlert Variant="danger">@_error</SmgAlert></div>
+}
+
+<form method="post" @formname="setup" @onsubmit="CreateAsync">
+    <AntiforgeryToken />
+    <label>@L["SetupCode"]
+        <input class="smg-input" name="Input.Code" value="@Input!.Code" autocomplete="one-time-code" autocapitalize="characters" required autofocus />
+    </label>
+    <label>@L["UserName"]
+        <input class="smg-input" name="Input.Name" value="@Input.Name" autocomplete="username" autocapitalize="none" required />
+    </label>
+    <label>@L["Password"]
+        <input class="smg-input" type="password" name="Input.Password" autocomplete="new-password" minlength="12" required />
+        <small>@L["PasswordHint"]</small>
+    </label>
+    <label>@L["PasswordAgain"]
+        <input class="smg-input" type="password" name="Input.Confirmation" autocomplete="new-password" required />
+    </label>
+    <SmgButton Type="submit" Block>@L["SetupFinish"]</SmgButton>
+</form>
+
+@code {
+    private string? _error;
+
+    [SupplyParameterFromForm] private Form? Input { get; set; }
+
+    protected override void OnInitialized() => Input ??= new Form();
+
+    private async Task CreateAsync()
+    {
+        var form = Input!;
+        if (form.Password != form.Confirmation)
+        {
+            _error = L["PasswordMismatch"];
+            return;
+        }
+
+        if (await SetupService.CreateAdminAsync(form.Code, form.Name ?? "", form.Password ?? "") is not { } created)
+        {
+            _error = L["SetupCodeWrong"];
+            return;
+        }
+
+        if (!created.Result.Succeeded)
+        {
+            _error = L[AccountErrors.Key(created.Result)];
+            return;
+        }
+
+        await SignIn.SignInAsync(created.User, isPersistent: true);
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+
+    private sealed class Form
+    {
+        public string? Code { get; set; }
+        public string? Name { get; set; }
+        public string? Password { get; set; }
+        public string? Confirmation { get; set; }
+    }
+}

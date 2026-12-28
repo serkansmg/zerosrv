@@ -1,0 +1,73 @@
+@* SMG.BlazorComponents/Components/SmgInput.razor — text input / textarea with optional leading icon + password eye. Ported from VA1 VaForm. *@
+@namespace SMG.BlazorComponents
+
+<div class="@WrapClass">
+    @if (!string.IsNullOrEmpty(Icon))
+    {
+        <SmgIcon Name="@Icon" Size="15" Class="smg-input-icon" />
+    }
+    @if (Multiline)
+    {
+        <textarea class="@InputClass" placeholder="@Placeholder" value="@_display" @onchange="OnChange" disabled="@Disabled" rows="@Rows" @attributes="Extra"></textarea>
+    }
+    else
+    {
+        <input class="@InputClass" type="@ActualType" placeholder="@Placeholder" value="@_display" @onchange="OnChange" disabled="@Disabled" @attributes="Extra" />
+        @if (Password)
+        {
+            <button type="button" class="smg-input-eye" tabindex="-1" aria-label="@SmgTexts.TogglePassword" @onclick="ToggleEye">
+                <SmgIcon Name="@(_show ? "eye-off" : "eye")" Size="15" />
+            </button>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string Type { get; set; } = "text";
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool Multiline { get; set; }
+    [Parameter] public int Rows { get; set; } = 3;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Invalid { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Extra { get; set; }
+
+    private bool _show;
+    private bool Password => Type == "password";
+    private string ActualType => Password && _show ? "text" : Type;
+    private void ToggleEye() => _show = !_show;
+
+    // Blazor Server: bind on CHANGE (blur/enter), not oninput. Per-keystroke oninput round-trips
+    // every character to the server → laggy typing that drops characters when typing fast.
+    // _display re-applies the value only on EXTERNAL changes, never mid-typing.
+    private string? _display;
+    protected override void OnParametersSet()
+    {
+        if (!string.Equals(Value, _display, System.StringComparison.Ordinal))
+            _display = Value;
+    }
+    private Task OnChange(ChangeEventArgs e)
+    {
+        _display = e.Value?.ToString();
+        Value = _display;
+        return ValueChanged.InvokeAsync(_display);
+    }
+
+    private string WrapClass =>
+        string.Join(" ", new[] { "smg-input-wrap", Invalid ? "is-invalid" : "", CssClass ?? "" }.Where(s => !string.IsNullOrEmpty(s)));
+
+    private string InputClass
+    {
+        get
+        {
+            var c = "smg-input";
+            if (Multiline) c += " smg-input--area";
+            if (!string.IsNullOrEmpty(Icon)) c += " smg-input--has-icon";
+            if (Password) c += " smg-input--has-eye";
+            return c;
+        }
+    }
+}

@@ -1,0 +1,23 @@
+@* Drop area for one file. The native input covers it, so clicking, dropping, the keyboard and plain form posts all work. *@
+@namespace SMG.BlazorComponents
+
+<div class="smg-drop @(_hot ? "is-hot" : "") @(_name is null ? "" : "has-file")" @ondragenter="() => _hot = true" @ondragleave="() => _hot = false" @ondrop="() => _hot = false">
+    <SmgIcon Name="@(_name is null ? "upload" : "check-circle")" Size="20" />
+    <strong>@(_name ?? SmgTexts.DropFile)</strong>
+    <span>@(_name is null ? Hint : SmgTexts.ReplaceFile)</span>
+    <input type="file" @onchange="OnChange" @attributes="Extra" />
+</div>
+
+@code {
+    private bool _hot;
+    private string? _name;
+
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>Attributes of the input: name, accept, required, aria-label.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Extra { get; set; }
+
+    // Browsers report "C:\fakepath\name", or nothing when the choice was cleared.
+    private void OnChange(ChangeEventArgs e) =>
+        _name = e.Value?.ToString() is { Length: > 0 } path ? path[(path.LastIndexOf('\\') + 1)..] : null;
+}

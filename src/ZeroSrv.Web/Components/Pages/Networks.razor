@@ -1,0 +1,162 @@
+@page "/"
+@inject IZeroTierController Controller
+@inject SmgToastService Toast
+@inject NavigationManager Nav
+
+<Every Seconds="10" Do="LoadAsync" />
+<PageTitle>@L["Networks"] · ZeroSrv</PageTitle>
+
+<header class="zs-head">
+    <div>
+        <h1 tabindex="-1">@L["Networks"]</h1>
+        <p>@L["NetworksIntro"]</p>
+    </div>
+    <AuthorizeView Policy="@Policies.CreateNetworks">
+        <SmgButton Icon="plus" OnClick="OpenCreate">@L["CreateNetwork"]</SmgButton>
+    </AuthorizeView>
+</header>
+
+@if (_error is { } error)
+{
+    <SmgAlert Variant="danger" Title="@L["LoadFailed"]">
+        @L[$"Error{error}"]
+        <SmgButton Variant="secondary" Size="sm" CssClass="zs-retry" OnClick="LoadAsync">@L["Retry"]</SmgButton>
+    </SmgAlert>
+}
+else
+{
+    <section class="zs-metrics" aria-label="@L["Summary"]">
+        <SmgMetric Label="@L["Networks"]" Value="@Number(n => 1)" Icon="globe" />
+        <SmgMetric Label="@L["AuthorizedMembers"]" Value="@Number(n => n.AuthorizedCount)" Icon="user-check" />
+        <SmgMetric Label="@L["PendingApproval"]" Value="@Number(n => n.PendingCount)" Icon="clock" />
+    </section>
+
+    <SmgGrid TItem="NetworkSummary" Items="PageItems" TotalCount="Filtered.Count" IsLoading="_networks is null"
+             SearchPlaceholder="@L["SearchNetworks"]" EmptyText="@L[_search.Length > 0 ? "NoMatch" : "NoNetworks"]"
+             InitialSortField="Name" InitialSortDirection="SmgSortDirection.Ascending"
+             OnRowClick="n => Nav.NavigateTo(DetailUrl(n.Id))"
+             OnSearchChanged="e => { _search = e.SearchTerm.Trim(); _page = 1; }"
+             OnSortChanged="e => _sort = e"
+             OnPageChanged="e => { _page = e.Page; _pageSize = e.PageSize; }">
+        <Columns>
+            <SmgGridColumn TItem="NetworkSummary" Field="Name" Title="@L["Name"]" Sortable>
+                <Template Context="n"><a class="zs-name" href="@DetailUrl(n.Id)">@(n.Name.Length > 0 ? n.Name : L["Unnamed"])</a></Template>
+            </SmgGridColumn>
+            <SmgGridColumn TItem="NetworkSummary" Field="Id" Title="@L["NetworkId"]">
+                <Template Context="n">
+                    <NetworkId Id="@n.Id" />
+                </Template>
+            </SmgGridColumn>
+            <SmgGridColumn TItem="NetworkSummary" Field="Subnet" Title="@L["Subnet"]">
+                <Template Context="n"><code>@(n.Subnet ?? "–")</code></Template>
+            </SmgGridColumn>
+            <SmgGridColumn TItem="NetworkSummary" Field="MemberCount" Title="@L["Members"]" Sortable>
+                <Template Context="n">
+                    <span class="zs-members">@n.AuthorizedCount.ToString("N0")
+                        @if (n.PendingCount > 0)
+                        {
+                            <SmgBadge Variant="warning" Dot>@L["PendingCount", n.PendingCount]</SmgBadge>
+                        }
+                    </span>
+                </Template>
+            </SmgGridColumn>
+            <SmgGridColumn TItem="NetworkSummary" Field="IsPrivate" Title="@L["Access"]">
+                <Template Context="n">
+                    @if (n.IsPrivate)
+                    {
+                        <SmgBadge Icon="lock">@L["Private"]</SmgBadge>
+                    }
+                    else
+                    {
+                        <SmgBadge Variant="danger" Icon="unlock">@L["Public"]</SmgBadge>
+                    }
+                </Template>
+            </SmgGridColumn>
+        </Columns>
+    </SmgGrid>
+}
+
+<SmgModal @bind-Open="_creating" Title="@L["CreateNetwork"]">
+    <ChildContent>
+        <SmgField Label="@L["Name"]" State="@(_nameError is null ? "" : "error")" Message="@_nameError">
+            <SmgInput @bind-Value="_name" Placeholder="@L["NamePlaceholder"]" maxlength="64" aria-label="@L["Name"]" />
+        </SmgField>
+        <SubnetPicker @bind-Value="_subnet" Error="@_subnetError" Taken="Taken" />
+    </ChildContent>
+    <Footer>
+        <SmgButton Variant="secondary" OnClick="() => _creating = false">@L["Cancel"]</SmgButton>
+        <SmgButton Disabled="_saving" OnClick="CreateAsync">@L["Create"]</SmgButton>
+    </Footer>
+</SmgModal>
+
+@code {
+    private IReadOnlyList<NetworkSummary>? _networks;
+    private ControllerError? _error;
+
+    private string _search = "";
+    private SmgSortChangedEventArgs _sort = new() { Field = "Name", Direction = SmgSortDirection.Ascending };
+    private int _page = 1;
+    private int _pageSize = 25;
+
+    private bool _creating, _saving;
+    private string? _name, _subnet, _nameError, _subnetError;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private List<NetworkSummary> Filtered
+    {
+        get
+        {
+            var matches = (_networks ?? []).Where(n =>
+                n.Name.Contains(_search, StringComparison.CurrentCultureIgnoreCase)
+                || n.Id.Contains(_search, StringComparison.OrdinalIgnoreCase)
+                || (n.Subnet?.Contains(_search, StringComparison.Ordinal) ?? false));
+            var sorted = _sort.Field == nameof(NetworkSummary.MemberCount)
+                ? matches.OrderBy(n => n.AuthorizedCount)
+                : matches.OrderBy(n => n.Name, StringComparer.CurrentCultureIgnoreCase);
+            return _sort.Direction == SmgSortDirection.Descending ? [.. sorted.Reverse()] : [.. sorted];
+        }
+    }
+
+    private IEnumerable<NetworkSummary> PageItems => Filtered.Page(_page, _pageSize);
+
+    private string Number(Func<NetworkSummary, int> value) => _networks?.Sum(value).ToString("N0") ?? "–";
+
+    private IEnumerable<string> Taken => (_networks ?? []).Select(n => n.Subnet).OfType<string>();
+
+    private static string DetailUrl(string id) => $"/networks/{id}";
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _networks = await Controller.GetNetworksAsync();
+            _error = null;
+        }
+        catch (ControllerException ex) { _error = ex.Error; }
+    }
+
+    private void OpenCreate()
+    {
+        (_name, _subnet, _nameError, _subnetError) = ("", Ipv4Subnet.Random(24, SubnetPicker.Parse(Taken)).ToString(), null, null);
+        _creating = true;
+    }
+
+    private async Task CreateAsync()
+    {
+        var name = _name?.Trim() ?? "";
+        _nameError = name.Length == 0 ? L["NameRequired"].Value : null;
+        _subnetError = Ipv4Subnet.TryParse(_subnet, out var subnet) ? null : L["SubnetInvalid"].Value;
+        if (_nameError is not null || subnet is null) return;
+
+        _saving = true;
+        try
+        {
+            var created = await Controller.CreateNetworkAsync(name, subnet);
+            Toast.Success(L["NetworkCreated", name]);
+            Nav.NavigateTo(DetailUrl(created.Id));
+        }
+        catch (ControllerException ex) { Toast.Error(L[$"Error{ex.Error}"]); }
+        finally { _saving = false; }
+    }
+}

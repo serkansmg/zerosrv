@@ -1,0 +1,32 @@
+@namespace SMG.BlazorComponents.Grid
+@typeparam TItem
+
+@code {
+    [CascadingParameter] public SmgGrid<TItem>? ParentGrid { get; set; }
+
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Field { get; set; }
+    [Parameter] public string? Width { get; set; }
+    [Parameter] public bool Sortable { get; set; }
+    [Parameter] public bool Filterable { get; set; }
+    [Parameter] public bool Visible { get; set; } = true;
+    [Parameter] public bool Frozen { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public RenderFragment<TItem>? Template { get; set; }
+    [Parameter] public SmgTextAlignment Alignment { get; set; } = SmgTextAlignment.Left;
+    [Parameter] public SmgFilterType FilterType { get; set; } = SmgFilterType.Text;
+    [Parameter] public IEnumerable<SmgFilterOption>? FilterOptions { get; set; }
+
+    private readonly string _id = Guid.NewGuid().ToString();
+
+    protected override void OnInitialized()
+    {
+        ParentGrid?.AddColumn(new SmgGridColumnDefinition<TItem>
+        {
+            Id = _id, Field = Field, Title = Title, Width = Width,
+            Sortable = Sortable, Filterable = Filterable, Visible = Visible,
+            Frozen = Frozen, CssClass = CssClass, Template = Template,
+            Alignment = Alignment, FilterType = FilterType, FilterOptions = FilterOptions
+        });
+    }
+}

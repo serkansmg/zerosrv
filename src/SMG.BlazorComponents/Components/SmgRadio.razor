@@ -1,0 +1,30 @@
+@* SMG.BlazorComponents/Components/SmgRadio.razor — custom radio. Ported from VA1 .va-check.radio. *@
+@namespace SMG.BlazorComponents
+
+<label class="smg-check smg-check--radio @(Disabled ? "smg-check--disabled" : "") @CssClass">
+    <input type="radio" name="@Name" checked="@Checked" @onchange="OnChange" disabled="@Disabled" />
+    <span class="smg-check__box"></span>
+    @if (ChildContent != null)
+    {
+        <span class="smg-check__label">@ChildContent</span>
+    }
+    else if (!string.IsNullOrEmpty(Label))
+    {
+        <span class="smg-check__label">@Label</span>
+    }
+</label>
+
+@code {
+    [Parameter] public bool Checked { get; set; }
+    [Parameter] public EventCallback<bool> CheckedChanged { get; set; }
+
+    /// <summary>Shared radio group name (mutually exclusive selection).</summary>
+    [Parameter] public string? Name { get; set; }
+
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    private Task OnChange(ChangeEventArgs e) => CheckedChanged.InvokeAsync(true);
+}

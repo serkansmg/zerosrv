@@ -1,0 +1,126 @@
+@inject RuleService Rules
+@inject SmgToastService Toast
+@inject SmgMsgService Msg
+
+@if (_loadError is { } error)
+{
+    <SmgAlert Variant="danger">@L[$"Error{error}"]</SmgAlert>
+}
+else if (_state is not null)
+{
+    <div class="zs-stack">
+        <SmgCard Title="@L["RulesTitle"]" Icon="filter">
+            <ChildContent>
+                @if (_state.Origin != RuleOrigin.Panel)
+                {
+                    <SmgAlert Variant="warning">@L[_state.Origin == RuleOrigin.Outside ? "RulesChangedOutside" : "RulesUnreadable"]</SmgAlert>
+                }
+                <p class="zs-empty">@L["RulesHint"] <a class="zs-link" href="https://docs.zerotier.com/rules/" target="_blank" rel="noopener noreferrer">@L["RulesDocs"]</a></p>
+                @if (CanEdit)
+                {
+                    <div class="zs-examples">
+                        <span>@L["RulesExample"]</span>
+                        @foreach (var (name, text) in Examples)
+                        {
+                            <SmgButton Variant="ghost" Size="sm" OnClick="() => (_text, _error) = (text, null)">@L[name]</SmgButton>
+                        }
+                    </div>
+                }
+                <SmgField State="@(_error is null ? "" : "error")" Message="@_error">
+                    <SmgInput @bind-Value="_text" Multiline Rows="20" CssClass="zs-code" Disabled="!CanEdit"
+                              spellcheck="false" maxlength="100000" autocapitalize="off" autocomplete="off" aria-label="@L["RulesTitle"]" />
+                </SmgField>
+                @if (_state.Compiled is { } c && c.Tags.Count + c.Capabilities.Count > 0)
+                {
+                    <p class="zs-empty zs-below">@L["RulesUsed"]</p>
+                }
+            </ChildContent>
+            <Footer>
+                @if (CanEdit)
+                {
+                    <SmgButton Size="sm" Disabled="_busy" OnClick="SaveAsync">@L["Save"]</SmgButton>
+                }
+            </Footer>
+        </SmgCard>
+    </div>
+}
+
+@code {
+    private static readonly (string Name, string Text)[] Examples =
+    [
+        ("RulesExampleDefault", RuleCompiler.Default),
+        ("RulesExampleWeb", """
+            # New TCP connections only to these ports
+            accept
+              ipprotocol tcp
+              and dport 22 or dport 80 or dport 443
+            ;
+
+            # Any other new TCP connection is stopped; replies still pass
+            break
+              chr tcp_syn
+              and not chr tcp_ack
+            ;
+
+            accept;
+            """),
+        ("RulesExampleTeams", """
+            # Give each member its team under Members
+            tag team
+              id 1
+              enum 0 none
+              enum 1 office
+              enum 2 production
+              default none
+            ;
+
+            # Members of different teams cannot reach each other
+            break not tdiff team 0;
+
+            accept;
+            """)
+    ];
+
+    private RuleState? _state;
+    private ControllerError? _loadError;
+    private string? _text, _error;
+    private bool _busy;
+
+    [Parameter, EditorRequired] public string NetworkId { get; set; } = "";
+    [Parameter] public bool CanEdit { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _state = await Rules.LoadAsync(NetworkId);
+            _text = _state.Text;
+        }
+        catch (ControllerException ex) { _loadError = ex.Error; }
+    }
+
+    private async Task SaveAsync()
+    {
+        _error = null;
+        _busy = true;
+        try
+        {
+            var text = _text ?? "";
+            var rules = RuleCompiler.Compile(text).Network;
+            if (!rules.Rules.Concat(rules.Capabilities.SelectMany(c => c!["rules"]!.AsArray())).Any(r => (string?)r!["type"] == "ACTION_ACCEPT")
+                && !await Msg.Confirm(L["RulesEmptyConfirm"], L["RulesStop"], SmgMsgVariant.Danger, L["RulesStop"], dangerConfirm: true))
+            {
+                return;
+            }
+
+            await Rules.SaveAsync(NetworkId, text);
+            Toast.Success(L["Saved"]);
+            await LoadAsync();
+        }
+        catch (RuleException ex) { _error = L["RuleErrorAt", ex.Line, L[$"Rule{ex.Kind}", ex.Word]]; }
+        catch (ControllerException ex) { Toast.Error(L[$"Error{ex.Error}"]); }
+        finally { _busy = false; }
+    }
+}

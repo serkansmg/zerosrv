@@ -1,0 +1,85 @@
+@* SMG.BlazorComponents/Components/Forms/SmgPills.razor *@
+@namespace SMG.BlazorComponents
+@typeparam TValue
+@using SMG.BlazorComponents.Forms
+
+<div class="smg-pills @CssClass" role="group">
+    @foreach (var opt in _options)
+    {
+        var active = IsActive(opt.Value);
+        <button type="button"
+                class="smg-pills__pill @(active ? "smg-pills__pill--active" : "")"
+                disabled="@Disabled"
+                aria-pressed="@active"
+                @onclick="() => OnPillClick(opt.Value)">
+            @opt.Text
+        </button>
+    }
+</div>
+
+@code {
+    /// <summary>Options as <see cref="SmgSelectOption{TValue}"/> records.</summary>
+    [Parameter] public IEnumerable<SmgSelectOption<TValue>>? Options { get; set; }
+
+    /// <summary>Convenience: options as plain <c>(Value, Text)</c> tuples.</summary>
+    [Parameter] public IEnumerable<(TValue Value, string Text)>? OptionTuples { get; set; }
+
+    // ── Single-select mode (default) ─────────────────────────────
+    /// <summary>Selected value in single-select mode (two-way bindable via <c>@bind-Value</c>).</summary>
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
+
+    // ── Multi-select mode ────────────────────────────────────────
+    /// <summary>When true, pills toggle independently and <see cref="Values"/> drives state.</summary>
+    [Parameter] public bool Multiple { get; set; }
+
+    /// <summary>Selected values in multi-select mode (two-way bindable via <c>@bind-Values</c>).</summary>
+    [Parameter] public IReadOnlyCollection<TValue>? Values { get; set; }
+    [Parameter] public EventCallback<IReadOnlyCollection<TValue>> ValuesChanged { get; set; }
+
+    /// <summary>Raised whenever the selection changes (single value, or null when cleared in multi mode).</summary>
+    [Parameter] public EventCallback<TValue?> OnChange { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    private List<SmgSelectOption<TValue>> _options = new();
+
+    protected override void OnParametersSet()
+    {
+        _options = Options?.ToList()
+            ?? OptionTuples?.Select(t => new SmgSelectOption<TValue>(t.Value, t.Text)).ToList()
+            ?? new List<SmgSelectOption<TValue>>();
+    }
+
+    private bool IsActive(TValue value)
+    {
+        if (Multiple)
+            return Values?.Any(v => EqualityComparer<TValue>.Default.Equals(v, value)) ?? false;
+        return EqualityComparer<TValue?>.Default.Equals(Value, value);
+    }
+
+    private async Task OnPillClick(TValue value)
+    {
+        if (Disabled) return;
+
+        if (Multiple)
+        {
+            var set = new List<TValue>(Values ?? Array.Empty<TValue>());
+            var existing = set.FindIndex(v => EqualityComparer<TValue>.Default.Equals(v, value));
+            if (existing >= 0) set.RemoveAt(existing);
+            else set.Add(value);
+
+            Values = set;
+            await ValuesChanged.InvokeAsync(set);
+            await OnChange.InvokeAsync(value);
+        }
+        else
+        {
+            if (IsActive(value)) return; // single-select: re-clicking active is a no-op
+            Value = value;
+            await ValueChanged.InvokeAsync(value);
+            await OnChange.InvokeAsync(value);
+        }
+    }
+}

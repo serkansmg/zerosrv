@@ -1,0 +1,27 @@
+@using System.Globalization
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="@Assets["_content/SMG.BlazorComponents/css/tokens.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/SMG.BlazorComponents/css/components.css"]" />
+    <link rel="stylesheet" href="@Assets["css/app.css"]" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script src="@Assets["js/app.js"]"></script>
+    <HeadOutlet @rendermode="Mode" />
+</head>
+<body>
+    <Routes @rendermode="Mode" />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>
+
+@code {
+    [CascadingParameter] private HttpContext Context { get; set; } = null!;
+
+    // Sign-in pages set cookies, which only plain HTTP responses can do.
+    private IComponentRenderMode? Mode => Context.AcceptsInteractiveRouting() ? InteractiveServer : null;
+}

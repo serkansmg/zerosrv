@@ -1,0 +1,126 @@
+@page "/account/two-factor"
+@attribute [Authorize]
+@inject SignInManager<AppUser> SignIn
+@inject TwoFactorService Service
+@inject NavigationManager Nav
+
+<PageTitle>@L["TwoFactor"] · ZeroSrv</PageTitle>
+<h1>@L["TwoFactor"]</h1>
+
+@if (_error is not null)
+{
+    <div role="alert"><SmgAlert Variant="danger">@_error</SmgAlert></div>
+}
+
+@if (_codes is not null)
+{
+    <SmgAlert Variant="success">@L["TwoFactorOn"]</SmgAlert>
+    <p>@L["RecoveryCodesText"]</p>
+    <pre class="zs-recovery"><code>@string.Join('\n', _codes)</code></pre>
+    <a class="smg-btn smg-btn--primary smg-btn--block" href="/settings">@L["RecoveryCodesSaved"]</a>
+}
+else if (_user is { TwoFactorEnabled: true })
+{
+    <p>@L["TwoFactorDisableText", _codesLeft]</p>
+    <form method="post" @formname="disable" @onsubmit="DisableAsync">
+        <AntiforgeryToken />
+        <label>@L["CurrentPassword"]
+            <input class="smg-input" type="password" name="Input.Password" autocomplete="current-password" required autofocus />
+        </label>
+        <label>@L["Code"]
+            <input class="smg-input" name="Input.Code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" required />
+            <small>@L["CodeOrRecovery"]</small>
+        </label>
+        <SmgButton Type="submit" Variant="danger" Block>@L["TwoFactorDisable"]</SmgButton>
+    </form>
+    <a class="zs-link" href="/settings">@L["Cancel"]</a>
+}
+else if (_user is not null && _key is not null)
+{
+    <p>@L["TwoFactorSetupText"]</p>
+    <div class="zs-qr" role="img" aria-label="@L["QrCode"]">@((MarkupString)TwoFactorService.QrCode(_user, _key))</div>
+    <details>
+        <summary>@L["QrCodeManual"]</summary>
+        <code class="zs-key">@string.Join(' ', _key.Chunk(4).Select(c => new string(c)))</code>
+    </details>
+    <form method="post" @formname="enable" @onsubmit="EnableAsync">
+        <AntiforgeryToken />
+        <input type="hidden" name="Input.Key" value="@_sealed" />
+        <label>@L["Code"]
+            <input class="smg-input" name="Input.Code" autocomplete="one-time-code" inputmode="numeric" maxlength="10" required autofocus />
+        </label>
+        <label>@L["CurrentPassword"]
+            <input class="smg-input" type="password" name="Input.Password" autocomplete="current-password" required />
+        </label>
+        <SmgButton Type="submit" Block>@L["TwoFactorEnable"]</SmgButton>
+    </form>
+    <a class="zs-link" href="/settings">@L["Cancel"]</a>
+}
+
+@code {
+    private string? _error, _key, _sealed;
+    private AppUser? _user;
+    private int _codesLeft;
+    private IReadOnlyList<string>? _codes;
+
+    [CascadingParameter] private HttpContext Context { get; set; } = null!;
+    [SupplyParameterFromForm] private Form? Input { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new Form();
+        Context.Response.Headers.CacheControl = "no-store";
+        _user = await SignIn.UserManager.GetUserAsync(Context.User);
+        if (_user is null) return;
+        if (_user.TwoFactorEnabled)
+        {
+            _codesLeft = await SignIn.UserManager.CountRecoveryCodesAsync(_user);
+            return;
+        }
+
+        // After a mistake the same key comes back, so the app does not have to be set up again.
+        _key = Service.Unseal(_user, Input.Key);
+        if (_key is not null) _sealed = Input.Key;
+        else (_key, _sealed) = Service.NewKey(_user);
+    }
+
+    private async Task EnableAsync()
+    {
+        if (_user is not { TwoFactorEnabled: false } || _key is null || !await PasswordIsRightAsync()) return;
+        _codes = _sealed == Input!.Key ? await Service.EnableAsync(_user, _key, Input.Code) : null;
+        if (_codes is null) _error = L["CodeWrong"];
+        else await SignIn.RefreshSignInAsync(_user);
+    }
+
+    private async Task DisableAsync()
+    {
+        if (_user is not { TwoFactorEnabled: true } || !await PasswordIsRightAsync()) return;
+        if (!await Service.VerifyAsync(_user, Input!.Code))
+        {
+            _error = L["CodeWrong"];
+            return;
+        }
+
+        if (!(await SignIn.UserManager.SetTwoFactorEnabledAsync(_user, false)).Succeeded)
+        {
+            _error = L["UnexpectedText"];
+            return;
+        }
+        await SignIn.RefreshSignInAsync(_user);
+        Nav.NavigateTo("/settings", forceLoad: true);
+    }
+
+    private async Task<bool> PasswordIsRightAsync()
+    {
+        var right = (await SignIn.CheckPasswordSignInAsync(_user!, Input!.Password ?? "", lockoutOnFailure: true)).Succeeded;
+        if (!right) _error = L["CurrentPasswordWrong"];
+        return right;
+    }
+
+    private sealed class Form
+    {
+        public string? Key { get; set; }
+        public string? Code { get; set; }
+        public string? Password { get; set; }
+    }
+}

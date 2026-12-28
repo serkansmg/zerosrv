@@ -1,0 +1,416 @@
+@namespace SMG.BlazorComponents.Grid
+@typeparam TItem
+@using SMG.BlazorComponents
+@implements IDisposable
+
+<CascadingValue Value="this">
+    @* Column registration (invisible) *@
+    @Columns
+</CascadingValue>
+
+<div class="smg-grid @CssClass">
+
+    @* ── Toolbar ────────────────────────────────────────────── *@
+    @if (ShowToolbar)
+    {
+        <div class="smg-grid__toolbar">
+            @if (ShowSearch)
+            {
+                <div class="smg-grid__search">
+                    <span class="smg-grid__search-icon"><SmgIcon Name="search" Size="15" /></span>
+                    <input type="text"
+                           class="smg-grid__search-input"
+                           placeholder="@SearchPlaceholder"
+                           aria-label="@SearchPlaceholder"
+                           value="@_state.SearchTerm"
+                           @oninput="OnSearchInput" />
+                </div>
+            }
+
+            <div class="smg-grid__toolbar-actions">
+                @if (SelectedItems.Count > 0)
+                {
+                    <span class="smg-grid__selected">@SmgTexts.Selected(SelectedItems.Count)</span>
+                    @BulkActionsTemplate
+                }
+                @ToolbarTemplate
+            </div>
+        </div>
+    }
+
+    @* ── Loading ────────────────────────────────────────────── *@
+    @if (IsLoading)
+    {
+        <div class="smg-grid__loading">
+            <SmgSpinner Size="lg" />
+        </div>
+    }
+    else if (Items == null || !Items.Any())
+    {
+        @* Empty State *@
+        <div class="smg-grid__empty">
+            @if (EmptyTemplate != null)
+            {
+                @EmptyTemplate
+            }
+            else
+            {
+                <SmgIcon Name="inbox" Size="40" Class="smg-grid__empty-icon" />
+                <p class="smg-grid__empty-text">@EmptyText</p>
+            }
+        </div>
+    }
+    else
+    {
+        @* ── Desktop Table ──────────────────────────────────── *@
+        <div class="smg-grid__table-wrap">
+            <table class="smg-data-table">
+                <thead>
+                    <tr>
+                        @foreach (var col in _columns.Where(c => c.Visible))
+                        {
+                            <th scope="col" aria-sort="@AriaSort(col)" style="@GetColStyle(col)" class="@GetColHeaderClass(col)">
+                                @if (col.Id == SelectColumnId)
+                                {
+                                    <input type="checkbox"
+                                           class="smg-checkbox"
+                                           aria-label="@SmgTexts.SelectAll"
+                                           checked="@IsAllSelected"
+                                           @onchange="ToggleSelectAll" />
+                                }
+                                else if (col.Sortable)
+                                {
+                                    <button type="button" class="smg-sort-btn"
+                                            @onclick="() => OnColSort(col)">
+                                        <span>@col.Title</span>
+                                        @if (_state.SortField == col.Field)
+                                        {
+                                            <SmgIcon Name="@(_state.SortDirection == SmgSortDirection.Ascending ? "chevron-up" : "chevron-down")"
+                                                     Size="13" Class="smg-sort-active" />
+                                        }
+                                        else
+                                        {
+                                            <SmgIcon Name="chevrons-up-down" Size="13" Class="smg-sort-idle" />
+                                        }
+                                    </button>
+                                }
+                                else
+                                {
+                                    @col.Title
+                                }
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Items)
+                    {
+                        <tr class="@GetRowClass(item)"
+                            tabindex="@(OnRowClick.HasDelegate ? 0 : null)"
+                            @onkeydown="e => HandleRowKey(e, item)"
+                            @onclick="() => HandleRowClick(item)">
+                            @foreach (var col in _columns.Where(c => c.Visible))
+                            {
+                                <td style="@GetColStyle(col)" class="@GetColCellClass(col)">
+                                    @if (col.Id == SelectColumnId)
+                                    {
+                                        <div @onclick:stopPropagation="true">
+                                            <input type="checkbox"
+                                                   class="smg-checkbox"
+                                                   aria-label="@SmgTexts.SelectRow"
+                                                   checked="@SelectedItems.Contains(item)"
+                                                   @onchange="() => ToggleItemSelection(item)" />
+                                        </div>
+                                    }
+                                    else if (col.Template != null)
+                                    {
+                                        @col.Template(item)
+                                    }
+                                    else if (col.ValueGetter != null)
+                                    {
+                                        @FormatValue(col.ValueGetter(item), col.Format)
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @* ── Mobile Card View ───────────────────────────────── *@
+        <div class="smg-grid__cards">
+            @foreach (var item in Items)
+            {
+                @if (MobileTemplate != null)
+                {
+                    <div class="@(OnRowClick.HasDelegate ? "smg-grid__card--clickable" : "")"
+                         @onclick="() => HandleRowClick(item)">
+                        @MobileTemplate(item)
+                    </div>
+                }
+                else
+                {
+                    <div class="smg-grid__card @(OnRowClick.HasDelegate ? "smg-grid__card--clickable" : "")"
+                         @onclick="() => HandleRowClick(item)">
+                        @* Data columns (those with a header title) as label/value rows. *@
+                        @foreach (var col in _columns.Where(c => c.Visible && c.Id != SelectColumnId && !string.IsNullOrEmpty(c.Title)))
+                        {
+                            <div class="smg-grid__card-row">
+                                <span class="smg-grid__card-label">@col.Title</span>
+                                <span class="smg-grid__card-value">
+                                    @if (col.Template != null) { @col.Template(item) }
+                                    else if (col.ValueGetter != null) { @FormatValue(col.ValueGetter(item), col.Format) }
+                                </span>
+                            </div>
+                        }
+                        @* Action columns (no header title, template-only) as a footer row so
+                           row actions stay reachable in the mobile card view. *@
+                        @{
+                            var actionCols = _columns
+                                .Where(c => c.Visible && c.Id != SelectColumnId && string.IsNullOrEmpty(c.Title) && c.Template != null)
+                                .ToList();
+                        }
+                        @if (actionCols.Count > 0)
+                        {
+                            <div class="smg-grid__card-actions" @onclick:stopPropagation="true">
+                                @foreach (var col in actionCols)
+                                {
+                                    @col.Template!(item)
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+
+        @* ── Footer template ────────────────────────────────── *@
+        @if (FooterTemplate != null)
+        {
+            <div class="smg-grid__footer">
+                @FooterTemplate
+            </div>
+        }
+
+        @* ── Pagination ─────────────────────────────────────── *@
+        @if (ShowPagination && TotalCount > 0)
+        {
+            <SmgGridPagination CurrentPage="_state.CurrentPage"
+                               PageSize="_state.PageSize"
+                               TotalCount="TotalCount"
+                               PageSizeOptions="PageSizeOptions"
+                               OnPageChanged="HandlePageChanged" />
+        }
+    }
+</div>
+
+@code {
+    private List<SmgGridColumnDefinition<TItem>> _columns = new();
+    private SmgGridState _state = new();
+    private System.Timers.Timer? _debounce;
+
+    // ── Data ────────────────────────────────────────────────────
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+    [Parameter] public int TotalCount { get; set; }
+    [Parameter] public bool IsLoading { get; set; }
+
+    // ── Templates ───────────────────────────────────────────────
+    [Parameter] public RenderFragment? Columns { get; set; }
+    [Parameter] public RenderFragment? ToolbarTemplate { get; set; }
+    [Parameter] public RenderFragment? BulkActionsTemplate { get; set; }
+    [Parameter] public RenderFragment? FooterTemplate { get; set; }
+    [Parameter] public RenderFragment<TItem>? MobileTemplate { get; set; }
+    [Parameter] public RenderFragment? EmptyTemplate { get; set; }
+
+    // ── Config ──────────────────────────────────────────────────
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public bool ShowToolbar { get; set; } = true;
+    [Parameter] public bool ShowSearch { get; set; } = true;
+    [Parameter] public bool ShowPagination { get; set; } = true;
+    [Parameter] public string SearchPlaceholder { get; set; } = SmgTexts.Search;
+    [Parameter] public string EmptyText { get; set; } = SmgTexts.NoRecords;
+    [Parameter] public int[] PageSizeOptions { get; set; } = [10, 25, 50, 100];
+    [Parameter] public int SearchDebounceMs { get; set; } = 300;
+
+    // ── Initial State ───────────────────────────────────────────
+    [Parameter] public int InitialPage { get; set; } = 1;
+    [Parameter] public int InitialPageSize { get; set; } = 25;
+    [Parameter] public string? InitialSortField { get; set; }
+    [Parameter] public SmgSortDirection InitialSortDirection { get; set; } = SmgSortDirection.None;
+
+    // ── Row ─────────────────────────────────────────────────────
+    [Parameter] public Func<TItem, string>? RowClass { get; set; }
+
+    // ── Selection ───────────────────────────────────────────────
+    public bool EnableSelection { get; set; }
+    public string? SelectColumnId { get; set; }
+    public HashSet<TItem> SelectedItems { get; set; } = new();
+    private bool IsAllSelected => Items is not null && Items.Any() && Items.All(i => SelectedItems.Contains(i));
+
+    // ── Events ──────────────────────────────────────────────────
+    [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
+    [Parameter] public EventCallback<SmgPageChangedEventArgs> OnPageChanged { get; set; }
+    [Parameter] public EventCallback<SmgSortChangedEventArgs> OnSortChanged { get; set; }
+    [Parameter] public EventCallback<SmgSearchChangedEventArgs> OnSearchChanged { get; set; }
+    [Parameter] public EventCallback<HashSet<TItem>> OnSelectionChanged { get; set; }
+
+    public List<string> GetFilterableFields() => _columns
+        .Where(c => c.Filterable && !string.IsNullOrEmpty(c.Field))
+        .Select(c => c.Field!)
+        .ToList();
+
+    protected override void OnInitialized()
+    {
+        _state.CurrentPage = InitialPage;
+        _state.PageSize = InitialPageSize;
+        _state.SortField = InitialSortField;
+        _state.SortDirection = InitialSortDirection;
+    }
+
+    protected override void OnParametersSet()
+    {
+        _state.TotalCount = TotalCount;
+        // The last page can disappear when rows are removed or filtered.
+        if (TotalCount > 0) _state.CurrentPage = Math.Min(_state.CurrentPage, SmgPaging.LastPage(TotalCount, _state.PageSize));
+    }
+
+    public void AddColumn(SmgGridColumnDefinition<TItem> col)
+    {
+        if (!_columns.Any(c => c.Id == col.Id))
+        {
+            _columns.Add(col);
+            StateHasChanged();
+        }
+    }
+
+    // ── Styling helpers ─────────────────────────────────────────
+    private string GetColStyle(SmgGridColumnDefinition<TItem> col)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrEmpty(col.Width)) parts.Add($"width:{col.Width}");
+        if (col.Frozen)
+        {
+            parts.Add("position:sticky");
+            parts.Add($"left:{GetFrozenOffset(col)}");
+            parts.Add("z-index:10");
+        }
+        return string.Join(";", parts);
+    }
+
+    private string GetFrozenOffset(SmgGridColumnDefinition<TItem> col)
+    {
+        var visible = _columns.Where(c => c.Visible).ToList();
+        int offset = 0;
+        foreach (var c in visible.TakeWhile(c => c.Id != col.Id))
+        {
+            if (c.Frozen && c.Width?.EndsWith("px") == true &&
+                int.TryParse(c.Width.Replace("px", ""), out var px))
+                offset += px;
+        }
+        return $"{offset}px";
+    }
+
+    private string GetColHeaderClass(SmgGridColumnDefinition<TItem> col) =>
+        $"{AlignClass(col.Alignment)}{(col.Frozen ? " smg-col-frozen" : "")}";
+
+    private string GetColCellClass(SmgGridColumnDefinition<TItem> col) =>
+        $"{AlignClass(col.Alignment)}{(col.Frozen ? " smg-col-frozen" : "")}{(!string.IsNullOrEmpty(col.CssClass) ? $" {col.CssClass}" : "")}";
+
+    private static string AlignClass(SmgTextAlignment a) => a switch
+    {
+        SmgTextAlignment.Center => "smg-align-center",
+        SmgTextAlignment.Right  => "smg-align-right",
+        _                       => "smg-align-left"
+    };
+
+    private string GetRowClass(TItem item)
+    {
+        var parts = new List<string>();
+        if (OnRowClick.HasDelegate) parts.Add("smg-row-clickable");
+        var extra = RowClass?.Invoke(item);
+        if (!string.IsNullOrEmpty(extra)) parts.Add(extra);
+        return string.Join(" ", parts);
+    }
+
+    private static string? FormatValue(object? value, string? format)
+    {
+        if (value is null) return null;
+        if (!string.IsNullOrEmpty(format) && value is IFormattable f) return f.ToString(format, null);
+        return value.ToString();
+    }
+
+    // ── Handlers ────────────────────────────────────────────────
+    private async Task HandleRowClick(TItem item)
+    {
+        if (OnRowClick.HasDelegate) await OnRowClick.InvokeAsync(item);
+    }
+
+    private Task HandleRowKey(KeyboardEventArgs e, TItem item) =>
+        e.Key == "Enter" ? HandleRowClick(item) : Task.CompletedTask;
+
+    private string? AriaSort(SmgGridColumnDefinition<TItem> col)
+    {
+        if (!col.Sortable) return null;
+        if (_state.SortField != col.Field) return "none";
+        return _state.SortDirection == SmgSortDirection.Ascending ? "ascending" : "descending";
+    }
+
+    private async Task HandlePageChanged(SmgPageChangedEventArgs args)
+    {
+        _state.CurrentPage = args.Page;
+        _state.PageSize = args.PageSize;
+        await OnPageChanged.InvokeAsync(args);
+    }
+
+    private async Task OnColSort(SmgGridColumnDefinition<TItem> col)
+    {
+        if (string.IsNullOrEmpty(col.Field)) return;
+
+        _state.SortDirection = _state.SortField == col.Field
+            ? (_state.SortDirection == SmgSortDirection.Ascending ? SmgSortDirection.Descending : SmgSortDirection.Ascending)
+            : SmgSortDirection.Ascending;
+        _state.SortField = col.Field;
+
+        await OnSortChanged.InvokeAsync(new SmgSortChangedEventArgs
+            { Field = _state.SortField, Direction = _state.SortDirection });
+    }
+
+    private void OnSearchInput(ChangeEventArgs e)
+    {
+        var value = e.Value?.ToString() ?? "";
+        _debounce?.Stop();
+        _debounce?.Dispose();
+        _debounce = new System.Timers.Timer(SearchDebounceMs) { AutoReset = false };
+        _debounce.Elapsed += async (_, _) =>
+        {
+            _debounce?.Stop();
+            await InvokeAsync(async () =>
+            {
+                _state.SearchTerm = value;
+                _state.CurrentPage = 1;
+            await OnSearchChanged.InvokeAsync(new SmgSearchChangedEventArgs
+                    { SearchTerm = value, FilterableFields = GetFilterableFields() });
+            });
+        };
+        _debounce.Start();
+    }
+
+    private async Task ToggleSelectAll(ChangeEventArgs e)
+    {
+        if (Items is null) return;
+        if ((bool)(e.Value ?? false)) foreach (var i in Items) SelectedItems.Add(i);
+        else SelectedItems.Clear();
+        await OnSelectionChanged.InvokeAsync(SelectedItems);
+    }
+
+    private async Task ToggleItemSelection(TItem item)
+    {
+        if (!SelectedItems.Remove(item)) SelectedItems.Add(item);
+        await OnSelectionChanged.InvokeAsync(SelectedItems);
+    }
+
+    public void ClearSelection() { SelectedItems.Clear(); StateHasChanged(); }
+
+    public void Dispose() => _debounce?.Dispose();
+}

@@ -1,0 +1,405 @@
+@inject IZeroTierController Controller
+@inject SmgToastService Toast
+@inject SmgMsgService Msg
+@inject RuleService Rules
+@inject BanService Bans
+
+<Every Seconds="10" Do="RefreshAsync" />
+@if (_error is { } error)
+{
+    <SmgAlert Variant="danger" Title="@L["MembersLoadFailed"]">@L[$"Error{error}"]</SmgAlert>
+}
+
+@if (CanEdit && _members?.Count(IsWaiting) is > 1 and var waiting)
+{
+    <div class="zs-waiting">
+        <span>@L["MembersWaiting", waiting]</span>
+        <SmgButton Variant="secondary" Size="sm" Disabled="_busy" OnClick="ApproveAllAsync">@L["ApproveAll"]</SmgButton>
+    </div>
+}
+
+<SmgGrid TItem="Member" Items="PageItems" TotalCount="Filtered.Count" IsLoading="_members is null && _error is null"
+         SearchPlaceholder="@L["SearchMembers"]" InitialSortField="Name" InitialSortDirection="SmgSortDirection.Ascending"
+         OnSearchChanged="e => { _search = e.SearchTerm.Trim(); _page = 1; }"
+         OnSortChanged="e => _sort = e"
+         OnPageChanged="e => { _page = e.Page; _pageSize = e.PageSize; }">
+    <ToolbarTemplate>
+        @if (BannedCount > 0)
+        {
+            <SmgButton Variant="@(ShowBanned ? "primary" : "ghost")" Size="sm" Icon="ban" aria-pressed="@(ShowBanned ? "true" : "false")"
+                       OnClick="() => (_showBanned, _page) = (!ShowBanned, 1)">@L["BannedDevices", BannedCount]</SmgButton>
+        }
+        @if (CanEdit)
+        {
+            <SmgButton Variant="secondary" Size="sm" Icon="plus" OnClick="OpenAdd">@L["AddMember"]</SmgButton>
+        }
+    </ToolbarTemplate>
+    <Columns>
+        <SmgGridColumn TItem="Member" Field="Name" Title="@L["Member"]" Sortable>
+            <Template Context="m">
+                <span class="zs-member">
+                    <span class="zs-name">@(m.Name.Length > 0 ? m.Name : L["Unnamed"])</span>
+                    <code>@m.Id</code>
+                </span>
+            </Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="Member" Field="Connection" Title="@L["Status"]">
+            <Template Context="m">
+                @if (m.IsBanned)
+                {
+                    <SmgBadge Variant="danger" Icon="ban">@L["Banned"]</SmgBadge>
+                }
+                else if (!m.IsAuthorized)
+                {
+                    <SmgBadge Variant="warning" Dot>@L["WaitingApproval"]</SmgBadge>
+                }
+                else
+                {
+                    <span title="@(m.Connection == MemberConnection.Relayed ? L["RelayedHint"].Value : null)"><SmgBadge Variant="@(m.Connection == MemberConnection.Offline ? "neutral" : "success")" Dot>@L[$"Connection{m.Connection}"]</SmgBadge></span>
+                }
+            </Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="Member" Field="IpAddresses" Title="@L["IpAddresses"]">
+            <Template Context="m">
+                <span class="zs-ips">
+                    @foreach (var ip in m.IpAddresses)
+                    {
+                        var usable = Network.IsUsable(ip);
+                        <code class="@(usable ? "" : "is-stale")" title="@(usable ? null : L["StaleIp"].Value)">@ip</code>
+                    }
+                    @if (m.IpAddresses.Count == 0)
+                    {
+                        <span>–</span>
+                    }
+                </span>
+            </Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="Member" Field="PhysicalAddress" Title="@L["PhysicalAddress"]">
+            <Template Context="m"><code>@(m.PhysicalAddress ?? "–")</code></Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="Member" Field="Version" Title="@L["Version"]">
+            <Template Context="m"><span class="zs-num">@(m.Version ?? "–")</span></Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="Member" Field="IsAuthorized" Title="@L["Access"]" Sortable>
+            <Template Context="m">
+                <SmgSwitch On="m.IsAuthorized" Disabled="!CanEdit || m.IsBanned" Label="@L["AuthorizeMember", DisplayName(m)]" OnChanged="on => AuthorizeAsync(m, on)" />
+            </Template>
+        </SmgGridColumn>
+        <SmgGridColumn TItem="Member" Alignment="SmgTextAlignment.Right" Visible="CanEdit">
+            <Template Context="m">
+                <span class="zs-actions">
+                @if (m.IsBanned)
+                {
+                    <SmgButton Variant="ghost" Size="sm" Icon="rotate-ccw" OnClick="() => UnbanAsync(m)" aria-label="@L["UnbanMember", DisplayName(m)]" title="@L["Unban"]" />
+                }
+                else
+                {
+                    <SmgButton Variant="ghost" Size="sm" Icon="pencil" OnClick="() => OpenEdit(m)" aria-label="@L["EditMember", DisplayName(m)]" title="@L["Edit"]" />
+                    <SmgButton Variant="ghost" Size="sm" Icon="ban" Disabled="!Network.IsPrivate" OnClick="() => BanAsync(m)" aria-label="@L["BanMember", DisplayName(m)]" title="@L[Network.IsPrivate ? "Ban" : "ErrorPublicNetwork"]" />
+                    <SmgButton Variant="ghost" Size="sm" Icon="trash-2" OnClick="() => RemoveAsync(m)" aria-label="@L["RemoveMember", DisplayName(m)]" title="@L["Remove"]" />
+                }
+                </span>
+            </Template>
+        </SmgGridColumn>
+    </Columns>
+    <FooterTemplate>
+        <div class="zs-counts">
+            <span>@L["MembersTotal", _members!.Count - BannedCount]</span>
+            <span><i class="zs-dot is-on"></i>@L["MembersOnline", _members.Count(m => m.IsAuthorized && m.Connection != MemberConnection.Offline)]</span>
+            <span><i class="zs-dot"></i>@L["MembersOffline", _members.Count(m => m.IsAuthorized && m.Connection == MemberConnection.Offline)]</span>
+            @if (_members.Count(IsWaiting) is > 0 and var pending)
+            {
+                <span><i class="zs-dot is-waiting"></i>@L["MembersPending", pending]</span>
+            }
+        </div>
+    </FooterTemplate>
+    <EmptyTemplate>
+        @if (_search.Length > 0)
+        {
+            <p class="smg-grid__empty-text">@L["NoMemberMatch"]</p>
+        }
+        else
+        {
+            <p class="smg-grid__empty-text">@L["NoMembers"]</p>
+            <code>zerotier-cli join @Network.Id</code>
+        }
+    </EmptyTemplate>
+</SmgGrid>
+
+<SmgModal Open="_editing is not null" OpenChanged="_ => _editing = null" Title="@L["EditMemberTitle"]">
+    <ChildContent>
+        <SmgField Label="@L["Name"]">
+            <SmgInput @bind-Value="_name" maxlength="64" aria-label="@L["Name"]" />
+        </SmgField>
+        <SmgField Label="@L["IpAddresses"]" Hint="@L["MemberIpHint"]" State="@(_ipError is null ? "" : "error")" Message="@_ipError">
+            <SmgInput @bind-Value="_ips" aria-label="@L["IpAddresses"]" />
+        </SmgField>
+        <div class="zs-setting">
+            <div><strong>@L["Bridge"]</strong><span>@L["BridgeHint"]</span></div>
+            <SmgSwitch On="_bridge" OnChanged="on => _bridge = on" Label="@L["Bridge"]" />
+        </div>
+        @if (_definitions is { } definitions)
+        {
+            @foreach (var tag in definitions.Tags)
+            {
+                <SmgField Label="@L["Tag", tag.Name]" Hint="@TagHint(tag)" State="@(_badTag == tag.Id ? "error" : "")" Message="@(_badTag == tag.Id ? L["TagInvalid"].Value : null)">
+                    <SmgInput Value="@_tags.GetValueOrDefault(tag.Id)" ValueChanged="v => _tags[tag.Id] = v" aria-label="@L["Tag", tag.Name]" />
+                </SmgField>
+            }
+            @foreach (var capability in definitions.Capabilities)
+            {
+                <div class="zs-setting">
+                    <div><strong>@capability.Name</strong><span>@L["CapabilityHint"]</span></div>
+                    <SmgSwitch On="_capabilities.Contains(capability.Id)" Label="@capability.Name"
+                               OnChanged="on => { if (on) _capabilities.Add(capability.Id); else _capabilities.Remove(capability.Id); }" />
+                </div>
+            }
+        }
+    </ChildContent>
+    <Footer>
+        <SmgButton CssClass="zs-push" Variant="ghost" Icon="trash-2" Disabled="_busy" OnClick="RemoveEditedAsync">@L["Remove"]</SmgButton>
+        <SmgButton Variant="secondary" OnClick="() => _editing = null">@L["Cancel"]</SmgButton>
+        <SmgButton Disabled="_busy" OnClick="SaveAsync">@L["Save"]</SmgButton>
+    </Footer>
+</SmgModal>
+
+<SmgModal @bind-Open="_adding" Title="@L["AddMember"]">
+    <ChildContent>
+        <p class="zs-empty">@L["AddMemberHint"]</p>
+        <SmgField Label="@L["DeviceId"]" Hint="@L["DeviceIdHint"]" State="@(_idError is null ? "" : "error")" Message="@_idError">
+            <SmgInput @bind-Value="_id" Placeholder="a1b2c3d4e5" maxlength="20" autocomplete="off" spellcheck="false" aria-label="@L["DeviceId"]" />
+        </SmgField>
+        <SmgField Label="@L["Name"]">
+            <SmgInput @bind-Value="_name" maxlength="64" aria-label="@L["Name"]" />
+        </SmgField>
+        <SmgField Label="@L["IpAddresses"]" Hint="@L["MemberIpHint"]" State="@(_ipError is null ? "" : "error")" Message="@_ipError">
+            <SmgInput @bind-Value="_ips" aria-label="@L["IpAddresses"]" />
+        </SmgField>
+    </ChildContent>
+    <Footer>
+        <SmgButton Variant="secondary" OnClick="() => _adding = false">@L["Cancel"]</SmgButton>
+        <SmgButton Disabled="_busy" OnClick="AddAsync">@L["Add"]</SmgButton>
+    </Footer>
+</SmgModal>
+
+@code {
+    private IReadOnlyList<Member>? _members;
+    private ControllerError? _error;
+    private bool _busy;
+
+    private string _search = "";
+    private SmgSortChangedEventArgs _sort = new() { Field = "Name", Direction = SmgSortDirection.Ascending };
+    private int _page = 1;
+    private int _pageSize = 25;
+    private bool _showBanned;
+
+    private bool _adding;
+    private string? _id, _idError;
+    private Member? _editing;
+    private string? _name, _ips, _ipError;
+    private bool _bridge;
+    private CompiledRules? _definitions;
+    private Dictionary<uint, string?> _tags = [];
+    private HashSet<uint> _capabilities = [];
+    private uint? _badTag;
+
+    [Parameter, EditorRequired] public NetworkDetail Network { get; set; } = null!;
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public EventCallback<IReadOnlyList<Member>> MembersChanged { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task RefreshAsync() => _busy ? Task.CompletedTask : LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _members = await Controller.GetMembersAsync(Network.Id);
+            _error = null;
+            await MembersChanged.InvokeAsync(_members);
+        }
+        catch (ControllerException ex) { _error = ex.Error; }
+    }
+
+    private int BannedCount => _members?.Count(m => m.IsBanned) ?? 0;
+
+    private bool ShowBanned => _showBanned && BannedCount > 0;
+
+    private static bool IsWaiting(Member m) => m is { IsAuthorized: false, IsBanned: false };
+
+    private List<Member> Filtered
+    {
+        get
+        {
+            var matches = (_members ?? []).Where(m => m.IsBanned == ShowBanned).Where(m =>
+                m.Name.Contains(_search, StringComparison.CurrentCultureIgnoreCase)
+                || m.Id.Contains(_search, StringComparison.OrdinalIgnoreCase)
+                || m.IpAddresses.Any(ip => ip.Contains(_search, StringComparison.Ordinal)));
+            // Members waiting for approval need a decision, so they stay on top when sorting by name.
+            var sorted = _sort.Field == nameof(Member.IsAuthorized)
+                ? matches.OrderBy(m => m.IsAuthorized).ThenBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase)
+                : matches.OrderBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(m => m.Id);
+            var ordered = _sort.Direction == SmgSortDirection.Descending ? sorted.Reverse() : sorted;
+            return _sort.Field == nameof(Member.Name) ? [.. ordered.OrderBy(m => m.IsAuthorized)] : [.. ordered];
+        }
+    }
+
+    private IEnumerable<Member> PageItems => Filtered.Page(_page, _pageSize);
+
+    private static string DisplayName(Member m) => m.Name.Length > 0 ? m.Name : m.Id;
+
+    private Task AuthorizeAsync(Member m, bool on) => ApplyAsync(
+        () => Controller.UpdateMemberAsync(Network.Id, m.Id, new MemberChanges { IsAuthorized = on }),
+        L[on ? "MemberAuthorized" : "MemberBlocked", DisplayName(m)]);
+
+    private async Task RemoveAsync(Member m)
+    {
+        if (await Msg.Confirm(L["RemoveMemberText"], L["RemoveMember", DisplayName(m)], SmgMsgVariant.Danger, L["Remove"], dangerConfirm: true))
+        {
+            await ApplyAsync(() => Controller.RemoveMemberAsync(Network.Id, m.Id), L["MemberRemoved", DisplayName(m)]);
+        }
+    }
+
+    private async Task BanAsync(Member m)
+    {
+        if (await Msg.Confirm(L["BanMemberText"], L["BanMember", DisplayName(m)], SmgMsgVariant.Danger, L["Ban"], dangerConfirm: true))
+            await ApplyAsync(() => Bans.BanAsync(Network.Id, m.Id), L["MemberBanned", DisplayName(m)]);
+    }
+
+    private Task UnbanAsync(Member m) => ApplyAsync(() => Bans.UnbanAsync(Network.Id, m.Id), L["MemberUnbanned", DisplayName(m)]);
+
+    private Task RemoveEditedAsync()
+    {
+        var member = _editing!;
+        _editing = null;
+        return RemoveAsync(member);
+    }
+
+    private void OpenAdd() => (_adding, _id, _idError, _name, _ips, _ipError) = (true, "", null, "", "", null);
+
+    private async Task AddAsync()
+    {
+        var id = _id?.Trim().ToLowerInvariant() ?? "";
+        // ZeroTier never gives out the all-zero address or one that starts with ff.
+        var valid = id.Length == 10 && id.All(char.IsAsciiHexDigit) && id != "0000000000" && !id.StartsWith("ff", StringComparison.Ordinal);
+        _idError = !valid ? L["DeviceIdInvalid"].Value
+            : _members?.FirstOrDefault(m => m.Id == id) is { } existing ? L[existing.IsBanned ? "ErrorBanned" : "ErrorAlreadyExists"].Value : null;
+        var ips = SplitIps();
+        _ipError = CheckIps(null, ips);
+        if (_idError is not null || _ipError is not null) return;
+
+        var name = _name?.Trim() ?? "";
+        var content = new MemberChanges { Name = name, IsAuthorized = true, IpAddresses = ips };
+        if (await ApplyAsync(() => Controller.AddMemberAsync(Network.Id, id, content), L["MemberAdded", name.Length > 0 ? name : id])) _adding = false;
+    }
+
+    private string[] SplitIps() => (_ips ?? "").Split([',', ' ', ';'], StringSplitOptions.RemoveEmptyEntries);
+
+    private async Task OpenEdit(Member m)
+    {
+        // Without readable rules, tags and capabilities are left out and stay as they are.
+        try { _definitions = (await Rules.LoadAsync(Network.Id)).Compiled; }
+        catch (ControllerException) { _definitions = null; }
+
+        _tags = m.Tags.ToDictionary(t => t.Id, t => (string?)TagText(t));
+        _capabilities = [.. m.Capabilities];
+        _badTag = null;
+        (_editing, _name, _ips, _ipError, _bridge) = (m, m.Name, string.Join(", ", m.IpAddresses), null, m.IsBridge);
+    }
+
+    private async Task ApproveAllAsync()
+    {
+        var waiting = _members!.Where(IsWaiting).ToList();
+        if (!await Msg.Confirm(L["ApproveAllText", string.Join(", ", waiting.Select(DisplayName))], L["ApproveAll"], confirmText: L["ApproveAll"])) return;
+        await ApplyAsync(async () =>
+        {
+            foreach (var member in waiting)
+            {
+                try { await Controller.UpdateMemberAsync(Network.Id, member.Id, new MemberChanges { IsAuthorized = true }); }
+                // Removed or banned by someone else while the question was open.
+                catch (ControllerException ex) when (ex.Error is ControllerError.NotFound or ControllerError.Banned) { }
+            }
+        }, L["Saved"]);
+    }
+
+    private string TagText(MemberTag tag) =>
+        _definitions?.Tags.FirstOrDefault(t => t.Id == tag.Id)?.Enums.FirstOrDefault(e => e.Value == tag.Value).Key ?? tag.Value.ToString();
+
+    private string TagHint(RuleTag tag)
+    {
+        var names = tag.Enums.Select(e => e.Key).Concat(tag.Flags.Select(f => f.Key)).ToList();
+        return names.Count == 0 ? L["TagNumberHint"] : tag.Flags.Count > 0 ? L["TagFlagHint", string.Join(", ", names)] : L["TagNamesHint", string.Join(", ", names)];
+    }
+
+    private async Task SaveAsync()
+    {
+        var member = _editing!;
+        var ips = SplitIps();
+        _ipError = CheckIps(member, ips);
+        if (_ipError is not null) return;
+
+        List<MemberTag>? tags = null;
+        if (_definitions is not null)
+        {
+            _badTag = null;
+            tags = [];
+            foreach (var tag in _definitions.Tags)
+            {
+                var text = _tags.GetValueOrDefault(tag.Id);
+                // Empty means the default from the rules.
+                if (string.IsNullOrWhiteSpace(text)) continue;
+                if (!tag.TryParseValue(text, out var value))
+                {
+                    _badTag = tag.Id;
+                    return;
+                }
+                tags.Add(new MemberTag(tag.Id, value));
+            }
+        }
+
+        var changes = new MemberChanges
+        {
+            Name = _name?.Trim() ?? "",
+            IsBridge = _bridge,
+            // Left out when untouched, so an address assigned meanwhile is not lost.
+            IpAddresses = ips.SequenceEqual(member.IpAddresses) ? null : ips,
+            Tags = tags,
+            Capabilities = _definitions is null ? null : [.. _capabilities.Where(id => _definitions.Capabilities.Any(c => c.Id == id))]
+        };
+        if (await ApplyAsync(() => Controller.UpdateMemberAsync(Network.Id, member.Id, changes), L["Saved"])) _editing = null;
+    }
+
+    private string? CheckIps(Member? member, string[] ips)
+    {
+        foreach (var ip in ips.Except(member?.IpAddresses ?? []))
+        {
+            if (!IpRange.TryParseAddress(ip, out _)) return L["IpInvalid", ip];
+            if (!Network.IsUsable(ip)) return L["IpOutsideRoutes", ip];
+            if (_members?.FirstOrDefault(m => m.Id != member?.Id && m.IpAddresses.Contains(ip)) is { } owner)
+                return L["IpInUse", ip, DisplayName(owner)];
+        }
+        return null;
+    }
+
+    private async Task<bool> ApplyAsync(Func<Task> change, string done)
+    {
+        _busy = true;
+        try
+        {
+            await change();
+            Toast.Success(done);
+            return true;
+        }
+        catch (ControllerException ex)
+        {
+            Toast.Error(L[$"Error{ex.Error}"]);
+            return false;
+        }
+        finally
+        {
+            await LoadAsync();
+            _busy = false;
+        }
+    }
+}

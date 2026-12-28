@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <RootNamespace>SMG.BlazorComponents</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!-- IconStore, simgeleri gömülü kaynaktan okur: "SMG.BlazorComponents.Icons.<ad>.svg" -->
+  <ItemGroup>
+    <EmbeddedResource Include="Icons\**\*.svg" />
+  </ItemGroup>
+
+</Project>

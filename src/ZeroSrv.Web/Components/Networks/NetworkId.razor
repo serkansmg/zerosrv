@@ -1,0 +1,19 @@
+@* A network ID that copies itself. Keeps its clicks away from a clickable table row. *@
+@inject IJSRuntime JS
+@inject SmgToastService Toast
+
+<span @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+    <button type="button" class="zs-id" title="@L["CopyId"]" aria-label="@L["CopyId"]: @Id" @onclick="CopyAsync">
+        <code>@Id</code><SmgIcon Name="copy" Size="13" />
+    </button>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    private async Task CopyAsync()
+    {
+        if (await JS.InvokeAsync<bool>("zerosrv.copy", Id)) Toast.Success(L["Copied"]);
+        else Toast.Error(L["CopyFailed"]);
+    }
+}

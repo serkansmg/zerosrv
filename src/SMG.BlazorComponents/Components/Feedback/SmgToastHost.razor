@@ -1,0 +1,43 @@
+@* SMG.BlazorComponents/Components/Feedback/SmgToastHost.razor — renders the live toast stack.
+   Mount once at the app root (e.g. in MainLayout); drive it via the injected SmgToastService. *@
+@namespace SMG.BlazorComponents
+@implements IDisposable
+@inject SmgToastService Toast
+
+<div class="smg-toast-stack smg-toast-stack--@Toast.Position">
+    @foreach (var t in Toast.Toasts)
+    {
+        <div class="smg-toast smg-toast--@VariantClass(t.Variant) @(t.IsClosing ? "smg-toast--closing" : "")"
+             role="status" @key="t.Id">
+            <span class="smg-toast__icon"><SmgIcon Name="@IconFor(t.Variant)" Size="16" /></span>
+            <div class="smg-toast__body">
+                @if (!string.IsNullOrEmpty(t.Title))
+                {
+                    <div class="smg-toast__title">@t.Title</div>
+                }
+                <div class="smg-toast__msg">@t.Message</div>
+            </div>
+            <button type="button" class="smg-toast__x" @onclick="() => Toast.Remove(t.Id)" aria-label="@SmgTexts.Close">
+                <SmgIcon Name="x" Size="14" />
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Toast.OnChange += Refresh;
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    private static string VariantClass(SmgToastVariant v) => v.ToString().ToLowerInvariant();
+
+    private static string IconFor(SmgToastVariant v) => v switch
+    {
+        SmgToastVariant.Success => "check-circle",
+        SmgToastVariant.Warning => "alert-triangle",
+        SmgToastVariant.Danger  => "x-circle",
+        _                       => "info",
+    };
+
+    public void Dispose() => Toast.OnChange -= Refresh;
+}

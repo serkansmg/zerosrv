@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SMG.BlazorComponents/SMG.BlazorComponents.csproj" />
+    <Project Path="src/ZeroSrv.Controller/ZeroSrv.Controller.csproj" />
+    <Project Path="src/ZeroSrv.Web/ZeroSrv.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ZeroSrv.Tests/ZeroSrv.Tests.csproj" />
+  </Folder>
+</Solution>

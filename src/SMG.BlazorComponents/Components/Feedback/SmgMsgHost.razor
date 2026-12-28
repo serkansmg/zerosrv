@@ -1,0 +1,47 @@
+@* SMG.BlazorComponents/Components/Feedback/SmgMsgHost.razor — modal confirm / alert dialog host.
+   Mount once at the app root (e.g. in MainLayout); drive it via the injected SmgMsgService. *@
+@namespace SMG.BlazorComponents
+@implements IDisposable
+@inject SmgMsgService Msg
+
+@if (Msg.Current is { } req)
+{
+    <div class="smg-msg-backdrop" @onclick="() => Msg.Resolve(false)">
+        <div class="smg-msg" @onclick:stopPropagation="true" role="alertdialog" aria-modal="true">
+            <div class="smg-msg__icon smg-msg__icon--@VariantClass(req.Variant)">
+                <SmgIcon Name="@IconFor(req.Variant)" Size="30" />
+            </div>
+            @if (!string.IsNullOrEmpty(req.Title))
+            {
+                <div class="smg-msg__title">@req.Title</div>
+            }
+            <div class="smg-msg__text">@req.Message</div>
+            <div class="smg-msg__btns">
+                @if (req.ShowCancel)
+                {
+                    <SmgButton Variant="secondary" OnClick="() => Msg.Resolve(false)">@req.CancelText</SmgButton>
+                }
+                <SmgButton Variant="@(req.DangerConfirm ? "danger" : "primary")" OnClick="() => Msg.Resolve(true)">@req.ConfirmText</SmgButton>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized() => Msg.OnChange += Refresh;
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    private static string VariantClass(SmgMsgVariant v) => v.ToString().ToLowerInvariant();
+
+    private static string IconFor(SmgMsgVariant v) => v switch
+    {
+        SmgMsgVariant.Success => "check-circle",
+        SmgMsgVariant.Warning => "alert-triangle",
+        SmgMsgVariant.Danger  => "alert-triangle",
+        SmgMsgVariant.Info    => "info",
+        _                     => "help-circle",
+    };
+
+    public void Dispose() => Msg.OnChange -= Refresh;
+}

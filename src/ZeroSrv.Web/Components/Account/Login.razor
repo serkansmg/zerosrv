@@ -1,0 +1,85 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@inject SignInManager<AppUser> SignIn
+@inject NavigationManager Nav
+
+<PageTitle>@L["SignIn"] · ZeroSrv</PageTitle>
+<h1>@L["SignIn"]</h1>
+
+@if (Context.Request is { IsHttps: false, Host.Host: not ("localhost" or "127.0.0.1" or "[::1]") })
+{
+    <SmgAlert Variant="warning">@L["PlainHttp"]</SmgAlert>
+}
+@if (_error is not null)
+{
+    <div role="alert"><SmgAlert Variant="danger">@_error</SmgAlert></div>
+}
+
+<form method="post" @formname="login" @onsubmit="SignInAsync">
+    <AntiforgeryToken />
+    <label>@L["UserName"]
+        <input class="smg-input" name="Input.Name" value="@Input!.Name" autocomplete="username" autocapitalize="none" required autofocus />
+    </label>
+    <label>@L["Password"]
+        <input class="smg-input" type="password" name="Input.Password" autocomplete="current-password" required />
+    </label>
+    <SmgButton Type="submit" Block>@L["SignIn"]</SmgButton>
+</form>
+
+@code {
+    // Verified for unknown names, so the response time does not reveal which accounts exist.
+    private static readonly string DummyHash = new PasswordHasher<AppUser>().HashPassword(new AppUser(), Guid.NewGuid().ToString());
+
+    private string? _error;
+
+    [CascadingParameter] private HttpContext Context { get; set; } = null!;
+    [SupplyParameterFromForm] private Form? Input { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized() => Input ??= new Form();
+
+    private async Task SignInAsync()
+    {
+        var user = await SignIn.UserManager.FindByNameAsync(Input!.Name?.Trim() ?? "");
+        var password = Input.Password ?? "";
+        if (user is null)
+        {
+            SignIn.UserManager.PasswordHasher.VerifyHashedPassword(new AppUser(), DummyHash, password);
+            _error = L["SignInFailed"];
+            return;
+        }
+
+        var result = await SignIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        // A locked account skips the password check; do the same amount of work.
+        if (result.IsLockedOut) SignIn.UserManager.PasswordHasher.VerifyHashedPassword(user, DummyHash, password);
+        // One message for every reason: a stranger learns neither that the account exists nor that it is locked.
+        if (!result.Succeeded || !user.IsActive)
+        {
+            _error = L["SignInFailed"];
+            return;
+        }
+
+        if (user.TwoFactorEnabled)
+        {
+            await TwoFactorService.BeginAsync(Context, user);
+            Nav.NavigateTo("/login/code?ReturnUrl=" + Uri.EscapeDataString(LocalUrl.OrHome(ReturnUrl)), forceLoad: true);
+            return;
+        }
+
+        user.LastSignInAt = DateTime.UtcNow;
+        // Fails when the account changed since the password was checked.
+        if (!(await SignIn.UserManager.UpdateAsync(user)).Succeeded)
+        {
+            _error = L["SignInFailed"];
+            return;
+        }
+        await SignIn.SignInAsync(user, isPersistent: true);
+        Nav.NavigateTo(LocalUrl.OrHome(ReturnUrl), forceLoad: true);
+    }
+
+    private sealed class Form
+    {
+        public string? Name { get; set; }
+        public string? Password { get; set; }
+    }
+}

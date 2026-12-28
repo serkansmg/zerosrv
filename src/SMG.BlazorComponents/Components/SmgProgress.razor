@@ -1,0 +1,36 @@
+@* SMG.BlazorComponents/Components/SmgProgress.razor — progress bar (determinate / indeterminate). *@
+@namespace SMG.BlazorComponents
+
+<div class="smg-progress @(Indeterminate ? "smg-progress--indeterminate" : "") @CssClass">
+    @if (ShowLabel)
+    {
+        <div class="smg-progress__head">
+            <span class="smg-progress__label">@Label</span>
+            @if (!Indeterminate)
+            {
+                <span class="smg-progress__value">@Clamped%</span>
+            }
+        </div>
+    }
+    <div class="smg-progress__track">
+        <div class="smg-progress__bar smg-progress__bar--@Variant" style="@BarVar"></div>
+    </div>
+</div>
+
+@code {
+    /// <summary>0–100. Ignored when <see cref="Indeterminate"/>.</summary>
+    [Parameter] public int Value { get; set; }
+
+    /// <summary>brand · success · warning · danger</summary>
+    [Parameter] public string Variant { get; set; } = "brand";
+
+    [Parameter] public bool Indeterminate { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool ShowLabel { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    private int Clamped => Math.Clamp(Value, 0, 100);
+
+    // Dynamic data via CSS variable (design stays in CSS); null → no inline attribute.
+    private string? BarVar => Indeterminate ? null : $"--smg-pg:{Clamped}%";
+}

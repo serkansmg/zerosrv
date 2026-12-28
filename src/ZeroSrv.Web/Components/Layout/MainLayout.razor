@@ -1,0 +1,83 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
+@inject IZeroTierController Controller
+@inject NavigationManager Nav
+@using System.Globalization
+
+<div class="zs-shell">
+    <aside class="zs-side">
+        <a class="zs-brand" href="/">
+            <span class="zs-mark"><SmgIcon Name="network" Size="17" /></span>
+            <span class="zs-brand-name">ZeroSrv</span>
+        </a>
+
+        <nav class="zs-nav" aria-label="@L["Menu"]">
+            <NavLink href="/" Match="NavLinkMatch.All" class="@(InNetwork ? "active" : null)"><SmgIcon Name="globe" Size="18" /><span>@L["Networks"]</span></NavLink>
+            <AuthorizeView Policy="@Policies.Admin">
+                <NavLink href="/users"><SmgIcon Name="users" Size="18" /><span>@L["Users"]</span></NavLink>
+            </AuthorizeView>
+            <NavLink href="/settings"><SmgIcon Name="settings-2" Size="18" /><span>@L["Settings"]</span></NavLink>
+        </nav>
+
+        <div class="zs-foot">
+            <div class="zs-status">
+                <span class="zs-dot @(_status is { Online: true } ? "is-on" : "is-off")"></span>
+                <span>@(_status is { Online: true } ? L["ControllerOnline"] : L["ControllerOffline"])</span>
+                @if (_status is not null)
+                {
+                    <span class="zs-version">@_status.Version</span>
+                }
+            </div>
+            <AuthorizeView>
+                <form class="zs-user" method="post" action="/logout" data-enhance="false">
+                    <AntiforgeryToken />
+                    <span title="@context.User.Identity!.Name">@context.User.Identity!.Name</span>
+                    <button type="submit" class="zs-pref" aria-label="@L["SignOut"]" title="@L["SignOut"]"><SmgIcon Name="log-out" Size="16" /></button>
+                </form>
+            </AuthorizeView>
+            <div class="zs-prefs">
+                <button type="button" class="zs-pref" aria-label="@L["ToggleTheme"]" title="@L["ToggleTheme"]" @onclick="ToggleTheme">
+                    <SmgIcon Name="moon" Size="16" Class="zs-when-light" />
+                    <SmgIcon Name="sun" Size="16" Class="zs-when-dark" />
+                </button>
+                <a class="zs-pref" href="/language/@OtherLanguage" data-enhance-nav="false"
+                   aria-label="@L["SwitchLanguage"]" title="@L["SwitchLanguage"]">@OtherLanguage.ToUpperInvariant()</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="zs-main">
+        <ErrorBoundary @ref="_boundary">
+            <ChildContent>@Body</ChildContent>
+            <ErrorContent>
+                <SmgAlert Variant="danger" Title="@L["UnexpectedTitle"]">@L["UnexpectedText"]</SmgAlert>
+            </ErrorContent>
+        </ErrorBoundary>
+    </main>
+</div>
+
+<Every Seconds="15" Do="LoadStatusAsync" />
+<SmgToastHost />
+<SmgMsgHost />
+
+@code {
+    private ErrorBoundary? _boundary;
+    private ControllerStatus? _status;
+
+    private bool InNetwork => Nav.ToBaseRelativePath(Nav.Uri).StartsWith("networks/", StringComparison.Ordinal);
+
+    private static string OtherLanguage =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "en" : "tr";
+
+    protected override Task OnInitializedAsync() => LoadStatusAsync();
+
+    private async Task LoadStatusAsync()
+    {
+        try { _status = await Controller.GetStatusAsync(); }
+        catch (ControllerException) { _status = null; }
+    }
+
+    protected override void OnParametersSet() => _boundary?.Recover();
+
+    private async Task ToggleTheme() => await JS.InvokeVoidAsync("zerosrv.toggleTheme");
+}

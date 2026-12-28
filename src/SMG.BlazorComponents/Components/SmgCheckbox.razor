@@ -1,0 +1,27 @@
+@* SMG.BlazorComponents/Components/SmgCheckbox.razor — custom checkbox. Ported from VA1 .va-check. *@
+@namespace SMG.BlazorComponents
+
+<label class="smg-check @(Disabled ? "smg-check--disabled" : "") @CssClass">
+    <input type="checkbox" checked="@Checked" @onchange="OnChange" disabled="@Disabled" @attributes="Extra" />
+    <span class="smg-check__box"><SmgIcon Name="check" Size="11" Class="smg-check__tick" /></span>
+    @if (ChildContent != null)
+    {
+        <span class="smg-check__label">@ChildContent</span>
+    }
+    else if (!string.IsNullOrEmpty(Label))
+    {
+        <span class="smg-check__label">@Label</span>
+    }
+</label>
+
+@code {
+    [Parameter] public bool Checked { get; set; }
+    [Parameter] public EventCallback<bool> CheckedChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Extra { get; set; }
+
+    private Task OnChange(ChangeEventArgs e) { Checked = (bool)(e.Value ?? false); return CheckedChanged.InvokeAsync(Checked); }
+}

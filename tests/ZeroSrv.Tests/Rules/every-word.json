@@ -1,0 +1,513 @@
+{
+ "config": {
+  "rules": [
+   {
+    "type": "MATCH_ETHERTYPE",
+    "not": true,
+    "or": false,
+    "etherType": 2048
+   },
+   {
+    "type": "MATCH_ETHERTYPE",
+    "not": true,
+    "or": false,
+    "etherType": 2054
+   },
+   {
+    "type": "MATCH_ETHERTYPE",
+    "not": true,
+    "or": false,
+    "etherType": 34525
+   },
+   {
+    "type": "MATCH_ETHERTYPE",
+    "not": true,
+    "or": false,
+    "etherType": 2114
+   },
+   {
+    "type": "MATCH_ETHERTYPE",
+    "not": true,
+    "or": false,
+    "etherType": 32821
+   },
+   {
+    "type": "MATCH_ETHERTYPE",
+    "not": true,
+    "or": false,
+    "etherType": 32923
+   },
+   {
+    "type": "MATCH_ETHERTYPE",
+    "not": true,
+    "or": false,
+    "etherType": 33011
+   },
+   {
+    "type": "MATCH_ETHERTYPE",
+    "not": true,
+    "or": false,
+    "etherType": 33079
+   },
+   {
+    "type": "MATCH_ETHERTYPE",
+    "not": true,
+    "or": false,
+    "etherType": 33080
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": true,
+    "or": true,
+    "mask": "1000000000000000"
+   },
+   {
+    "type": "ACTION_DROP"
+   },
+   {
+    "type": "MATCH_IP_DEST_PORT_RANGE",
+    "not": false,
+    "or": false,
+    "start": 22,
+    "end": 22
+   },
+   {
+    "type": "MATCH_IP_DEST_PORT_RANGE",
+    "not": false,
+    "or": true,
+    "start": 80,
+    "end": 90
+   },
+   {
+    "type": "MATCH_IP_SOURCE_PORT_RANGE",
+    "not": false,
+    "or": true,
+    "start": 443,
+    "end": 443
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": false,
+    "ipProtocol": 6
+   },
+   {
+    "type": "ACTION_ACCEPT"
+   },
+   {
+    "type": "MATCH_TAGS_DIFFERENCE",
+    "not": false,
+    "or": false,
+    "id": 1000,
+    "value": 0
+   },
+   {
+    "type": "MATCH_TAGS_BITWISE_AND",
+    "not": false,
+    "or": false,
+    "id": 1,
+    "value": 1
+   },
+   {
+    "type": "MATCH_TAGS_BITWISE_OR",
+    "not": false,
+    "or": false,
+    "id": 1,
+    "value": 16
+   },
+   {
+    "type": "MATCH_TAGS_BITWISE_XOR",
+    "not": false,
+    "or": false,
+    "id": 1,
+    "value": 3
+   },
+   {
+    "type": "MATCH_TAGS_EQUAL",
+    "not": false,
+    "or": false,
+    "id": 1000,
+    "value": 100
+   },
+   {
+    "type": "MATCH_TAG_SENDER",
+    "not": false,
+    "or": false,
+    "id": 1000,
+    "value": 5
+   },
+   {
+    "type": "MATCH_TAG_RECEIVER",
+    "not": false,
+    "or": false,
+    "id": 1000,
+    "value": 6
+   },
+   {
+    "type": "ACTION_ACCEPT"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": false,
+    "mask": "8000000000000000"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": false,
+    "mask": "4000000000000000"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "2000000000000000"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000001"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000002"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000004"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000008"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000010"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000020"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000040"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000080"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000100"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000200"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000400"
+   },
+   {
+    "type": "MATCH_CHARACTERISTICS",
+    "not": false,
+    "or": true,
+    "mask": "0000000000000800"
+   },
+   {
+    "type": "ACTION_TEE",
+    "address": "deadbeef11",
+    "length": 128
+   },
+   {
+    "type": "MATCH_RANDOM",
+    "not": false,
+    "or": false,
+    "probability": 429496729
+   },
+   {
+    "type": "ACTION_WATCH",
+    "address": "deadbeef11",
+    "length": 64
+   },
+   {
+    "type": "ACTION_TEE",
+    "address": "deadbeef11",
+    "length": -1
+   },
+   {
+    "type": "MATCH_IP_DEST_PORT_RANGE",
+    "not": false,
+    "or": false,
+    "start": 80,
+    "end": 80
+   },
+   {
+    "type": "ACTION_REDIRECT",
+    "address": "deadbeef11"
+   },
+   {
+    "type": "MATCH_IPV4_SOURCE",
+    "not": false,
+    "or": false,
+    "ip": "10.0.0.0/8"
+   },
+   {
+    "type": "MATCH_IPV6_DEST",
+    "not": false,
+    "or": false,
+    "ip": "fd00::/8"
+   },
+   {
+    "type": "MATCH_IPV4_DEST",
+    "not": false,
+    "or": false,
+    "ip": "10.1.1.1/32"
+   },
+   {
+    "type": "ACTION_BREAK"
+   },
+   {
+    "type": "MATCH_MAC_SOURCE",
+    "not": false,
+    "or": false,
+    "mac": "aa:bb:cc:dd:ee:ff"
+   },
+   {
+    "type": "MATCH_MAC_DEST",
+    "not": false,
+    "or": false,
+    "mac": "01:02:03:04:05:06"
+   },
+   {
+    "type": "MATCH_SOURCE_ZEROTIER_ADDRESS",
+    "not": false,
+    "or": false,
+    "zt": "1122334455"
+   },
+   {
+    "type": "MATCH_DEST_ZEROTIER_ADDRESS",
+    "not": false,
+    "or": false,
+    "zt": "1122334455"
+   },
+   {
+    "type": "ACTION_BREAK"
+   },
+   {
+    "type": "MATCH_IP_TOS",
+    "not": false,
+    "or": false,
+    "mask": 255,
+    "start": 3,
+    "end": 7
+   },
+   {
+    "type": "MATCH_ICMP",
+    "not": false,
+    "or": false,
+    "icmpType": 8,
+    "icmpCode": 0
+   },
+   {
+    "type": "MATCH_ICMP",
+    "not": false,
+    "or": false,
+    "icmpType": 3,
+    "icmpCode": null
+   },
+   {
+    "type": "MATCH_FRAME_SIZE_RANGE",
+    "not": false,
+    "or": false,
+    "start": 100,
+    "end": 200
+   },
+   {
+    "type": "ACTION_BREAK"
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": false,
+    "ipProtocol": 1
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 2
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 4
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 8
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 9
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 17
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 27
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 50
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 51
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 58
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 115
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 132
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": true,
+    "ipProtocol": 136
+   },
+   {
+    "type": "ACTION_BREAK"
+   },
+   {
+    "type": "MATCH_IP_PROTOCOL",
+    "not": false,
+    "or": false,
+    "ipProtocol": 6
+   },
+   {
+    "type": "MATCH_IP_DEST_PORT_RANGE",
+    "not": false,
+    "or": false,
+    "start": 80,
+    "end": 80
+   },
+   {
+    "type": "ACTION_ACCEPT"
+   },
+   {
+    "type": "ACTION_ACCEPT"
+   }
+  ],
+  "capabilities": [
+   {
+    "id": 1000,
+    "default": false,
+    "rules": [
+     {
+      "type": "ACTION_ACCEPT"
+     }
+    ]
+   },
+   {
+    "id": 800,
+    "default": false,
+    "rules": [
+     {
+      "type": "MATCH_CHARACTERISTICS",
+      "not": false,
+      "or": false,
+      "mask": "0000000000000002"
+     },
+     {
+      "type": "ACTION_DROP"
+     }
+    ]
+   }
+  ],
+  "tags": [
+   {
+    "id": 1000,
+    "default": 0
+   },
+   {
+    "id": 1,
+    "default": 0
+   }
+  ]
+ },
+ "capabilitiesByName": {
+  "superuser": 1000,
+  "blocked": 800
+ },
+ "tagsByName": {
+  "department": {
+   "id": 1000,
+   "default": 0,
+   "enums": {
+    "sales": 100,
+    "engineering": 200
+   },
+   "flags": {}
+  },
+  "clearance": {
+   "id": 1,
+   "default": 0,
+   "enums": {},
+   "flags": {
+    "staging": 1,
+    "executive": 16
+   }
+  }
+ }
+}

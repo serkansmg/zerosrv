@@ -1,0 +1,23 @@
+@* SMG.BlazorComponents/Components/SmgTooltip.razor — hover/focus tooltip wrapper (CSS-driven, no JS). *@
+@namespace SMG.BlazorComponents
+
+<span class="smg-tip smg-tip--@Placement @CssClass" tabindex="0">
+    @ChildContent
+    @if (!string.IsNullOrEmpty(Text))
+    {
+        <span class="smg-tip__bubble" role="tooltip">@Text</span>
+    }
+</span>
+
+@code {
+    /// <summary>Tooltip text.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>top · bottom · left · right</summary>
+    [Parameter] public string Placement { get; set; } = "top";
+
+    /// <summary>The element the tooltip is attached to.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public string? CssClass { get; set; }
+}

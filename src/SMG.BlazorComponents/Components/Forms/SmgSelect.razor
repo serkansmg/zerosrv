@@ -1,0 +1,192 @@
+@* SMG.BlazorComponents/Components/Forms/SmgSelect.razor *@
+@namespace SMG.BlazorComponents
+@typeparam TValue
+@using SMG.BlazorComponents.Forms
+
+<div class="smg-select @(_open ? "smg-select--open" : "") @(Disabled ? "smg-select--disabled" : "") @CssClass">
+
+    @* ── Trigger ─────────────────────────────────────────────── *@
+    <button type="button"
+            class="smg-select__trigger"
+            disabled="@Disabled"
+            aria-haspopup="listbox"
+            aria-expanded="@_open"
+            title="@SelectedText"
+            @onclick="Toggle">
+        @if (!string.IsNullOrEmpty(SelectedIcon))
+        {
+            <SmgIcon Name="@SelectedIcon" Size="15" Class="smg-select__trigger-icon" />
+        }
+        <span class="smg-select__label @(HasSelection ? "" : "smg-select__label--placeholder")">
+            @(HasSelection ? SelectedText : Placeholder)
+        </span>
+        <SmgIcon Name="chevron-down" Size="16" Class="smg-select__chevron" />
+    </button>
+
+    @* ── Popup (transparent backdrop closes on outside-click — no JS interop) ── *@
+    @if (_open)
+    {
+        <div class="smg-select__backdrop" @onclick="Close"></div>
+        <div class="smg-select__panel @(AutoWidth ? "smg-select__panel--auto" : "") @(AutoWidth && MenuAlign == "end" ? "smg-select__panel--end" : "")" role="listbox">
+
+            @if (ShowSearch)
+            {
+                <div class="smg-select__search">
+                    <SmgIcon Name="search" Size="15" Class="smg-select__search-icon" />
+                    <input type="text"
+                           class="smg-select__search-input"
+                           placeholder="@SearchPlaceholder"
+                           value="@_search"
+                           @oninput="OnSearch" />
+                </div>
+            }
+
+            @if (_filters.Count > 0)
+            {
+                <div class="smg-select__filters">
+                    @foreach (var f in _filters)
+                    {
+                        <button type="button"
+                                class="smg-select__filter @(_activeFilter == f.Key ? "smg-select__filter--on" : "")"
+                                @onclick="() => SetFilter(f.Key)">@f.Text</button>
+                    }
+                </div>
+            }
+
+            <div class="smg-select__list">
+                @{ var visible = VisibleOptions; }
+                @if (visible.Count == 0)
+                {
+                    <div class="smg-select__empty">@(_options.Count == 0 ? SmgTexts.NoOptions : SmgTexts.NoResults)</div>
+                }
+                else
+                {
+                    @foreach (var opt in visible)
+                    {
+                        var selected = IsSelected(opt.Value);
+                        <button type="button"
+                                class="smg-select__item @(selected ? "smg-select__item--selected" : "")"
+                                role="option"
+                                aria-selected="@selected"
+                                data-smg-hovertip="@opt.Tooltip"
+                                @onclick="() => Select(opt.Value)">
+                            @if (!string.IsNullOrEmpty(opt.Icon))
+                            {
+                                <SmgIcon Name="@opt.Icon" Size="15" Class="smg-select__item-icon" />
+                            }
+                            <span class="smg-select__item-main">
+                                <span class="smg-select__item-text">@opt.Text</span>
+                                @if (!string.IsNullOrEmpty(opt.Sub))
+                                {
+                                    <span class="smg-select__item-sub">@opt.Sub</span>
+                                }
+                            </span>
+                            @if (selected)
+                            {
+                                <SmgIcon Name="check" Size="16" Class="smg-select__check" />
+                            }
+                        </button>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool _open;
+    private string _search = "";
+    private string _activeFilter = "all";
+
+    /// <summary>Currently selected value (two-way bindable via <c>@bind-Value</c>).</summary>
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
+
+    /// <summary>Options as <see cref="SmgSelectOption{TValue}"/> records (supports Group + Sub).</summary>
+    [Parameter] public IEnumerable<SmgSelectOption<TValue>>? Options { get; set; }
+
+    /// <summary>Convenience: options as plain <c>(Value, Text)</c> tuples.</summary>
+    [Parameter] public IEnumerable<(TValue Value, string Text)>? OptionTuples { get; set; }
+
+    /// <summary>Shown on the trigger when nothing is selected.</summary>
+    [Parameter] public string Placeholder { get; set; } = SmgTexts.Select;
+
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Extra CSS classes appended to the root element.</summary>
+    [Parameter] public string? CssClass { get; set; }
+
+    /// <summary>Force a search box in the popup. Auto-shown anyway when there are many options.</summary>
+    [Parameter] public bool Searchable { get; set; }
+
+    /// <summary>When true the popup grows to fit the widest option (capped at a max-width) instead of
+    /// matching the trigger width — so long labels aren't truncated. Opt-in per call site.</summary>
+    [Parameter] public bool AutoWidth { get; set; }
+
+    /// <summary>Which trigger edge an <see cref="AutoWidth"/> popup anchors to: <c>"start"</c> (default,
+    /// grows right) or <c>"end"</c> (grows left). Use <c>"end"</c> for triggers near the right screen
+    /// edge (e.g. a top bar) so the wider popup stays on-screen.</summary>
+    [Parameter] public string MenuAlign { get; set; } = "start";
+
+    [Parameter] public string SearchPlaceholder { get; set; } = "Ara…";
+
+    /// <summary>Optional filter tabs (Key, Text). Options match by their <c>Group</c>;
+    /// a tab with Key "all" shows everything.</summary>
+    [Parameter] public IEnumerable<(string Key, string Text)>? Filters { get; set; }
+
+    private List<SmgSelectOption<TValue>> _options = new();
+    private List<(string Key, string Text)> _filters = new();
+
+    private bool ShowSearch => Searchable || _options.Count > 7;
+
+    protected override void OnParametersSet()
+    {
+        _options = Options?.ToList()
+            ?? OptionTuples?.Select(t => new SmgSelectOption<TValue>(t.Value, t.Text)).ToList()
+            ?? new List<SmgSelectOption<TValue>>();
+        _filters = Filters?.ToList() ?? new List<(string Key, string Text)>();
+    }
+
+    private List<SmgSelectOption<TValue>> VisibleOptions =>
+        _options.Where(o =>
+            (_activeFilter == "all" || string.Equals(o.Group, _activeFilter, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrWhiteSpace(_search)
+                || o.Text.Contains(_search, StringComparison.OrdinalIgnoreCase)
+                || (o.Sub?.Contains(_search, StringComparison.OrdinalIgnoreCase) ?? false)))
+        .ToList();
+
+    private bool HasSelection => _options.Any(o => IsSelected(o.Value));
+
+    private string SelectedText =>
+        _options.FirstOrDefault(o => IsSelected(o.Value))?.Text ?? Placeholder;
+
+    /// <summary>Icon of the currently selected option, shown on the trigger (e.g. per-voice glyph).</summary>
+    private string? SelectedIcon =>
+        _options.FirstOrDefault(o => IsSelected(o.Value))?.Icon;
+
+    private bool IsSelected(TValue value) =>
+        EqualityComparer<TValue?>.Default.Equals(Value, value);
+
+    private void Toggle()
+    {
+        if (Disabled) return;
+        _open = !_open;
+        if (_open) { _search = ""; _activeFilter = "all"; }
+    }
+
+    private void Close() => _open = false;
+
+    private void OnSearch(ChangeEventArgs e) => _search = e.Value?.ToString() ?? "";
+
+    private void SetFilter(string key) => _activeFilter = key;
+
+    private async Task Select(TValue value)
+    {
+        _open = false;
+        if (!IsSelected(value))
+        {
+            Value = value;
+            await ValueChanged.InvokeAsync(value);
+        }
+    }
+}

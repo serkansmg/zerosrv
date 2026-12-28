@@ -1,0 +1,147 @@
+@page "/networks/{Id}"
+@inject IZeroTierController Controller
+@inject SmgToastService Toast
+
+<PageTitle>@(_network is null ? L["Networks"] : Title) · ZeroSrv</PageTitle>
+
+<a class="zs-back" href="/"><SmgIcon Name="arrow-left" Size="15" />@L["Networks"]</a>
+
+@if (_error == ControllerError.NotFound)
+{
+    <header class="zs-head"><h1 tabindex="-1">@L["NetworkNotFound"]</h1></header>
+}
+else if (_error is { } error)
+{
+    <SmgAlert Variant="danger" Title="@L["NetworkLoadFailed"]">
+        @L[$"Error{error}"]
+        <SmgButton Variant="secondary" Size="sm" CssClass="zs-retry" OnClick="LoadAsync">@L["Retry"]</SmgButton>
+    </SmgAlert>
+}
+else if (_network is not null)
+{
+    <header class="zs-head">
+        <div>
+            <h1 tabindex="-1">@Title</h1>
+            <div class="zs-meta">
+                <NetworkId Id="@_network.Id" />
+                @if (_network.IsPrivate)
+                {
+                    <SmgBadge Icon="lock">@L["Private"]</SmgBadge>
+                }
+                else
+                {
+                    <SmgBadge Variant="danger" Icon="unlock">@L["Public"]</SmgBadge>
+                }
+                <code>@_network.Subnet?.Target</code>
+            </div>
+        </div>
+    </header>
+
+    <div class="zs-tabs" role="tablist">
+        @foreach (var tab in Enum.GetValues<Tab>())
+        {
+            <button type="button" role="tab" aria-selected="@(tab == _tab ? "true" : "false")" @onclick="() => _tab = tab">
+                @L[$"Tab{tab}"]
+                @if (tab == Tab.Members && _members is not null)
+                {
+                    <span>@_members.Count(m => !m.IsBanned).ToString("N0")</span>
+                }
+            </button>
+        }
+    </div>
+
+    <div role="tabpanel">
+        @if (!_canEdit && _tab != Tab.Members)
+        {
+            <p class="zs-empty zs-readonly">@L["ReadOnly"]</p>
+        }
+        @switch (_tab)
+        {
+            case Tab.Members:
+                <MembersTab @key="_network.Id" Network="_network" CanEdit="_canEdit" MembersChanged="m => _members = m" />
+                break;
+            case Tab.Addresses:
+                <fieldset class="zs-fieldset" disabled="@(!_canEdit)">
+                    <AddressesTab Network="_network" Members="_members ?? []" Taken="_taken" Save="SaveAsync" />
+                </fieldset>
+                break;
+            case Tab.Rules:
+                <RulesTab NetworkId="@_network.Id" CanEdit="_canEdit" />
+                break;
+            case Tab.Settings:
+                <fieldset class="zs-fieldset" disabled="@(!_canEdit)">
+                    <SettingsTab Network="_network" MemberCount="_members?.Count ?? 0" Save="SaveAsync" />
+                </fieldset>
+                break;
+        }
+    </div>
+}
+
+@code {
+    private enum Tab { Members, Addresses, Rules, Settings }
+
+    private Tab _tab;
+    private NetworkDetail? _network;
+    private IReadOnlyList<Member>? _members;
+    private List<string> _taken = [];
+    private ControllerError? _error;
+    private string? _loadedId;
+
+    [Parameter] public string Id { get; set; } = "";
+
+    private string Title => _network!.Name.Length > 0 ? _network.Name : L["Unnamed"];
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+    // Only decides what is shown; AuthorizedController checks every operation.
+    private bool _canEdit;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await Authentication).User;
+        _canEdit = user.IsInRole(nameof(UserRole.Admin)) || user.IsInRole(nameof(UserRole.Operator));
+    }
+
+    // Blazor reuses this page when only the address changes; without this, one network's data would stay on
+    // screen while changes went to another.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId == Id) return;
+        (_loadedId, _network, _members, _error, _tab) = (Id, null, null, null, Tab.Members);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var id = Id;
+        try
+        {
+            var network = await Controller.GetNetworkAsync(id);
+            if (id != Id) return;
+            _network = network;
+            _taken = [.. (await Controller.GetNetworksAsync()).Where(n => n.Id != _network.Id).Select(n => n.Subnet).OfType<string>()];
+            _error = null;
+        }
+        catch (ControllerException ex) { _error = ex.Error; }
+    }
+
+    private async Task<bool> SaveAsync(NetworkChanges changes)
+    {
+        try
+        {
+            await Controller.UpdateNetworkAsync(_network!.Id, changes);
+            Toast.Success(L["Saved"]);
+            return true;
+        }
+        catch (ControllerException ex)
+        {
+            Toast.Error(L[$"Error{ex.Error}"]);
+            return false;
+        }
+        finally
+        {
+            await LoadAsync();
+            StateHasChanged();
+        }
+    }
+}

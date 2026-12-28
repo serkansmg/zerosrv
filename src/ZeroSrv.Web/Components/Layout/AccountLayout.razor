@@ -1,0 +1,19 @@
+@inherits LayoutComponentBase
+@using System.Globalization
+@* For the pages before sign-in. Rendered without a live connection, so nothing here may need events. *@
+
+<div class="zs-account">
+    <main class="zs-account-card">
+        <div class="zs-brand">
+            <span class="zs-mark"><SmgIcon Name="network" Size="17" /></span>
+            <span class="zs-brand-name">ZeroSrv</span>
+        </div>
+        @Body
+    </main>
+    <a class="zs-account-lang" href="/language/@OtherLanguage" data-enhance-nav="false">@L["SwitchLanguage"]</a>
+</div>
+
+@code {
+    private static string OtherLanguage =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "en" : "tr";
+}

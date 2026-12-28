@@ -1,0 +1,20 @@
+@* SMG.BlazorComponents/Components/SmgSpinner.razor — loading spinner (ring). *@
+@namespace SMG.BlazorComponents
+
+<span class="smg-spinner smg-spinner--@Size @CssClass" role="status">
+    <span class="smg-spinner__ring" aria-hidden="true"></span>
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span class="smg-spinner__label">@Label</span>
+    }
+</span>
+
+@code {
+    /// <summary>sm · md · lg</summary>
+    [Parameter] public string Size { get; set; } = "md";
+
+    /// <summary>Optional text shown next to the ring.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter] public string? CssClass { get; set; }
+}

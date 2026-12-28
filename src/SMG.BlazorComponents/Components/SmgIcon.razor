@@ -1,0 +1,24 @@
+@* SMG.BlazorComponents/Components/SmgIcon.razor *@
+@namespace SMG.BlazorComponents
+@using SMG.BlazorComponents.Icons
+
+<svg width="@Size"
+     height="@Size"
+     viewBox="0 0 24 24"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="2"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     class="@Class"
+     style="@Style"
+     aria-hidden="true">
+    @((MarkupString)IconStore.GetContent(Name))
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public int Size { get; set; } = 20;
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public string Style { get; set; } = "";
+}

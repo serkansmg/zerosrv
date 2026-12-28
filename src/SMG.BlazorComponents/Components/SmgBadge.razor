@@ -1,0 +1,29 @@
+@* SMG.BlazorComponents/Components/SmgBadge.razor — pill badge (status / provider tints + optional dot/icon). *@
+@namespace SMG.BlazorComponents
+
+<span class="smg-badge smg-badge--@Variant @CssClass">
+    @if (Dot)
+    {
+        <span class="smg-badge__dot"></span>
+    }
+    else if (!string.IsNullOrEmpty(Icon))
+    {
+        <SmgIcon Name="@Icon" Size="12" />
+    }
+    @ChildContent
+</span>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>neutral · brand · success · warning · danger · info</summary>
+    [Parameter] public string Variant { get; set; } = "neutral";
+
+    /// <summary>Show a leading status dot (in the current text color).</summary>
+    [Parameter] public bool Dot { get; set; }
+
+    /// <summary>Optional leading SmgIcon name (ignored when Dot is set).</summary>
+    [Parameter] public string? Icon { get; set; }
+
+    [Parameter] public string? CssClass { get; set; }
+}

@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu" xml:space="preserve"><value>Ana menü</value></data>
+  <data name="Networks" xml:space="preserve"><value>Ağlar</value></data>
+  <data name="Users" xml:space="preserve"><value>Kullanıcılar</value></data>
+  <data name="Settings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="ControllerOnline" xml:space="preserve"><value>Controller çevrimiçi</value></data>
+  <data name="ControllerOffline" xml:space="preserve"><value>Controller çevrimdışı</value></data>
+  <data name="ToggleTheme" xml:space="preserve"><value>Açık/koyu tema değiştir</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>English</value></data>
+  <data name="UnexpectedTitle" xml:space="preserve"><value>Bir şeyler ters gitti</value></data>
+  <data name="UnexpectedText" xml:space="preserve"><value>Sayfayı yenileyip tekrar dene.</value></data>
+  <data name="NetworksIntro" xml:space="preserve"><value>Kullanabildiğin ağlar.</value></data>
+  <data name="CreateNetwork" xml:space="preserve"><value>Ağ oluştur</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Ağlar yüklenemedi</value></data>
+  <data name="Retry" xml:space="preserve"><value>Tekrar dene</value></data>
+  <data name="Summary" xml:space="preserve"><value>Özet</value></data>
+  <data name="AuthorizedMembers" xml:space="preserve"><value>Yetkili üye</value></data>
+  <data name="PendingApproval" xml:space="preserve"><value>Onay bekleyen</value></data>
+  <data name="SearchNetworks" xml:space="preserve"><value>Ad, ID veya adres aralığı ara</value></data>
+  <data name="NoMatch" xml:space="preserve"><value>Aramana uyan ağ yok.</value></data>
+  <data name="NoNetworks" xml:space="preserve"><value>Henüz ağ yok. İlkini oluştur.</value></data>
+  <data name="Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="Unnamed" xml:space="preserve"><value>Adsız</value></data>
+  <data name="NetworkId" xml:space="preserve"><value>Ağ ID</value></data>
+  <data name="CopyId" xml:space="preserve"><value>Ağ ID'sini kopyala</value></data>
+  <data name="Copied" xml:space="preserve"><value>Ağ ID'si kopyalandı</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>Tarayıcı kopyalamaya izin vermedi</value></data>
+  <data name="Subnet" xml:space="preserve"><value>Adres aralığı</value></data>
+  <data name="SubnetHint" xml:space="preserve"><value>IPv4 aralığı, örneğin 10.147.20.0/24</value></data>
+  <data name="Members" xml:space="preserve"><value>Üyeler</value></data>
+  <data name="PendingCount" xml:space="preserve"><value>{0} bekliyor</value></data>
+  <data name="Access" xml:space="preserve"><value>Erişim</value></data>
+  <data name="Private" xml:space="preserve"><value>Özel</value></data>
+  <data name="Public" xml:space="preserve"><value>Herkese açık</value></data>
+  <data name="NamePlaceholder" xml:space="preserve"><value>Örneğin, Ofis</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>Bir ad yaz</value></data>
+  <data name="SubnetInvalid" xml:space="preserve"><value>/8 ile /30 arasında geçerli bir aralık yaz</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="Create" xml:space="preserve"><value>Oluştur</value></data>
+  <data name="NetworkCreated" xml:space="preserve"><value>{0} oluşturuldu</value></data>
+  <data name="ErrorUnreachable" xml:space="preserve"><value>Controller yanıt vermedi.</value></data>
+  <data name="ErrorUnauthorized" xml:space="preserve"><value>Controller erişim anahtarını reddetti.</value></data>
+  <data name="ErrorNotFound" xml:space="preserve"><value>Controller bu kaydı bulamadı.</value></data>
+  <data name="ErrorFailed" xml:space="preserve"><value>Controller beklenmeyen bir yanıt verdi.</value></data>
+  <data name="NotFoundTitle" xml:space="preserve"><value>Sayfa bulunamadı</value></data>
+  <data name="BackToNetworks" xml:space="preserve"><value>Ağlara dön</value></data>
+  <data name="TabMembers" xml:space="preserve"><value>Üyeler</value></data>
+  <data name="TabAddresses" xml:space="preserve"><value>IP ve rotalar</value></data>
+  <data name="TabSettings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="NetworkNotFound" xml:space="preserve"><value>Ağ bulunamadı</value></data>
+  <data name="NetworkLoadFailed" xml:space="preserve"><value>Ağ yüklenemedi</value></data>
+  <data name="MembersLoadFailed" xml:space="preserve"><value>Üyeler yüklenemedi</value></data>
+  <data name="Saved" xml:space="preserve"><value>Kaydedildi</value></data>
+  <data name="Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Add" xml:space="preserve"><value>Ekle</value></data>
+  <data name="Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="Remove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="Change" xml:space="preserve"><value>Değiştir</value></data>
+  <data name="SearchMembers" xml:space="preserve"><value>Ad, ID veya IP ara</value></data>
+  <data name="Member" xml:space="preserve"><value>Üye</value></data>
+  <data name="Status" xml:space="preserve"><value>Durum</value></data>
+  <data name="WaitingApproval" xml:space="preserve"><value>Onay bekliyor</value></data>
+  <data name="ConnectionOffline" xml:space="preserve"><value>Çevrimdışı</value></data>
+  <data name="ConnectionDirect" xml:space="preserve"><value>Çevrimiçi</value></data>
+  <data name="ConnectionRelayed" xml:space="preserve"><value>Çevrimiçi, aktarmalı</value></data>
+  <data name="IpAddresses" xml:space="preserve"><value>IP adresleri</value></data>
+  <data name="StaleIp" xml:space="preserve"><value>Ağın aralıkları dışında, bu yüzden kullanılmıyor</value></data>
+  <data name="PhysicalAddress" xml:space="preserve"><value>Fiziksel adres</value></data>
+  <data name="Version" xml:space="preserve"><value>Sürüm</value></data>
+  <data name="AuthorizeMember" xml:space="preserve"><value>{0} için erişim izni</value></data>
+  <data name="EditMember" xml:space="preserve"><value>{0} üyesini düzenle</value></data>
+  <data name="RemoveMember" xml:space="preserve"><value>{0} üyesini kaldır</value></data>
+  <data name="RemoveMemberText" xml:space="preserve"><value>Üyenin adı ve IP adresleri silinir. Cihaz ağdan ayrılmadıysa listeye yeniden düşer ve onay bekler.</value></data>
+  <data name="MemberAuthorized" xml:space="preserve"><value>{0} artık ağı kullanabilir</value></data>
+  <data name="MemberBlocked" xml:space="preserve"><value>{0} artık ağı kullanamaz</value></data>
+  <data name="MemberRemoved" xml:space="preserve"><value>{0} kaldırıldı</value></data>
+  <data name="NoMemberMatch" xml:space="preserve"><value>Aramana uyan üye yok.</value></data>
+  <data name="NoMembers" xml:space="preserve"><value>Henüz üye yok. Katılmak için cihazda şunu çalıştır:</value></data>
+  <data name="EditMemberTitle" xml:space="preserve"><value>Üyeyi düzenle</value></data>
+  <data name="MemberIpHint" xml:space="preserve"><value>Virgülle ayır. Otomatik atama için boş bırak.</value></data>
+  <data name="IpInvalid" xml:space="preserve"><value>{0} geçerli bir IP adresi değil</value></data>
+  <data name="IpOutsideRoutes" xml:space="preserve"><value>{0} ağın aralıkları dışında</value></data>
+  <data name="IpInUse" xml:space="preserve"><value>{0} adresini {1} kullanıyor</value></data>
+  <data name="Bridge" xml:space="preserve"><value>Köprü</value></data>
+  <data name="BridgeHint" xml:space="preserve"><value>Bu cihazın başka bir fiziksel ağı bağlamasına izin verir.</value></data>
+  <data name="CommonRanges" xml:space="preserve"><value>Hazır aralıklar</value></data>
+  <data name="RangeTaken" xml:space="preserve"><value>Başka ağda kullanılıyor</value></data>
+  <data name="AddressCount" xml:space="preserve"><value>{0:N0} adres</value></data>
+  <data name="RandomRange" xml:space="preserve"><value>Rastgele boş aralık seç</value></data>
+  <data name="DeviceCount" xml:space="preserve"><value>{0:N0} cihaz</value></data>
+  <data name="ManualRange" xml:space="preserve"><value>Seçili aralık</value></data>
+  <data name="RangePreview" xml:space="preserve"><value>{0} – {1}, {2:N0} adres.</value></data>
+  <data name="RangeOverlaps" xml:space="preserve"><value>Başka bir ağla çakışıyor.</value></data>
+  <data name="NetworkRange" xml:space="preserve"><value>Ağın IP aralığı</value></data>
+  <data name="NetworkRangeHint" xml:space="preserve"><value>Üyeler adreslerini bu aralıktan alır.</value></data>
+  <data name="NoRange" xml:space="preserve"><value>IPv4 aralığı yok</value></data>
+  <data name="AutoAssign" xml:space="preserve"><value>IP'leri otomatik ata</value></data>
+  <data name="AutoAssignHint" xml:space="preserve"><value>Yeni üyeler havuzlardan boş bir adres alır.</value></data>
+  <data name="ChangeRange" xml:space="preserve"><value>IP aralığını değiştir</value></data>
+  <data name="RangeWarning" xml:space="preserve"><value>{0:N0} üyenin mevcut IP adresi geçersiz olacak. Controller'a ilk bağlandıklarında yeni adres alırlar.</value></data>
+  <data name="Pools" xml:space="preserve"><value>Adres havuzları</value></data>
+  <data name="PoolsHint" xml:space="preserve"><value>Otomatik atanabilecek adresler.</value></data>
+  <data name="NoPools" xml:space="preserve"><value>Havuz yok, bu yüzden otomatik atama yapılmaz.</value></data>
+  <data name="AddPool" xml:space="preserve"><value>Adres havuzu ekle</value></data>
+  <data name="FirstAddress" xml:space="preserve"><value>İlk adres</value></data>
+  <data name="LastAddress" xml:space="preserve"><value>Son adres</value></data>
+  <data name="PoolInvalid" xml:space="preserve"><value>Geçerli bir ilk ve son adres yaz</value></data>
+  <data name="PoolOutsideRoutes" xml:space="preserve"><value>Havuz, ağın kendi aralıklarından birinin içinde olmalı</value></data>
+  <data name="Routes" xml:space="preserve"><value>Rotalar</value></data>
+  <data name="RoutesHint" xml:space="preserve"><value>Üyelerin bu ağ üzerinden ulaştığı aralıklar.</value></data>
+  <data name="NoRoutes" xml:space="preserve"><value>Rota yok.</value></data>
+  <data name="ThisNetwork" xml:space="preserve"><value>Bu ağ</value></data>
+  <data name="Via" xml:space="preserve"><value>{0} üzerinden</value></data>
+  <data name="AddRoute" xml:space="preserve"><value>Rota ekle</value></data>
+  <data name="RouteTarget" xml:space="preserve"><value>Hedef aralık</value></data>
+  <data name="RouteTargetHint" xml:space="preserve"><value>Örneğin, bir üyenin arkasındaki ofis ağı</value></data>
+  <data name="Gateway" xml:space="preserve"><value>Ağ geçidi</value></data>
+  <data name="GatewayHint" xml:space="preserve"><value>Trafiği yönlendiren üyenin IP adresi. Bu ağa ait bir aralık için boş bırak.</value></data>
+  <data name="RouteInvalid" xml:space="preserve"><value>Geçerli bir aralık ve ağ geçidi yaz</value></data>
+  <data name="RouteExists" xml:space="preserve"><value>Bu aralık için zaten rota var</value></data>
+  <data name="RemoveLocalRouteText" xml:space="preserve"><value>Üyeler bu aralıktaki adreslerini kaybeder.</value></data>
+  <data name="DnsHint" xml:space="preserve"><value>Üyelere gönderilen ad sunucuları.</value></data>
+  <data name="DnsDomain" xml:space="preserve"><value>Alan adı</value></data>
+  <data name="DnsServers" xml:space="preserve"><value>Sunucular</value></data>
+  <data name="DnsServersHint" xml:space="preserve"><value>En fazla 4 IP adresi, virgülle ayır. DNS'i kapatmak için iki alanı da boşalt.</value></data>
+  <data name="DnsInvalid" xml:space="preserve"><value>Geçerli bir alan adı ve sunucu adresleri yaz</value></data>
+  <data name="General" xml:space="preserve"><value>Genel</value></data>
+  <data name="MtuHint" xml:space="preserve"><value>Varsayılan 2800</value></data>
+  <data name="MtuInvalid" xml:space="preserve"><value>{0} ile {1} arasında bir sayı yaz</value></data>
+  <data name="PrivateNetwork" xml:space="preserve"><value>Özel ağ</value></data>
+  <data name="PrivateNetworkHint" xml:space="preserve"><value>Yeni üyeler onayını bekler.</value></data>
+  <data name="MakePublic" xml:space="preserve"><value>Herkese aç</value></data>
+  <data name="MakePublicText" xml:space="preserve"><value>Ağ ID'sini bilen herkes onaysız katılabilir.</value></data>
+  <data name="Broadcast" xml:space="preserve"><value>Yayın (broadcast)</value></data>
+  <data name="BroadcastHint" xml:space="preserve"><value>Ağdaki cihazların birbirini bulması için gerekir.</value></data>
+  <data name="Rfc4193Hint" xml:space="preserve"><value>Her üyeye bir özel IPv6 adresi.</value></data>
+  <data name="SixPlaneHint" xml:space="preserve"><value>Her üyeye bir IPv6 bloğu; container'lar için kullanışlı.</value></data>
+  <data name="Ipv6Pool" xml:space="preserve"><value>Havuzlardan ata</value></data>
+  <data name="Ipv6PoolHint" xml:space="preserve"><value>IPv6 rotası ve havuzu gerektirir.</value></data>
+  <data name="DeleteNetwork" xml:space="preserve"><value>Ağı sil</value></data>
+  <data name="DeleteNetworkHint" xml:space="preserve"><value>Ağı, tüm üyeleri ve ayarlarıyla siler.</value></data>
+  <data name="DeleteWarning" xml:space="preserve"><value>{0:N0} üyenin bağlantısı kesilecek. Bu işlem geri alınamaz.</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>Onaylamak için {0} yaz</value></data>
+  <data name="DeleteMismatch" xml:space="preserve"><value>Ad eşleşmiyor</value></data>
+  <data name="NetworkDeleted" xml:space="preserve"><value>{0} silindi</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Giriş yap</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Çıkış yap</value></data>
+  <data name="UserName" xml:space="preserve"><value>Kullanıcı adı</value></data>
+  <data name="Password" xml:space="preserve"><value>Şifre</value></data>
+  <data name="PasswordAgain" xml:space="preserve"><value>Şifre (tekrar)</value></data>
+  <data name="PasswordHint" xml:space="preserve"><value>En az 12 karakter. Bir cümle de olabilir.</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>Şifreler aynı değil</value></data>
+  <data name="PasswordSame" xml:space="preserve"><value>Yeni şifre eskisinden farklı olmalı</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>Şifre en az 12 karakter olmalı</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Şu anki şifre</value></data>
+  <data name="CurrentPasswordWrong" xml:space="preserve"><value>Şu anki şifre yanlış</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Yeni şifre</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Şifreyi değiştir</value></data>
+  <data name="MustChangePassword" xml:space="preserve"><value>Şifren geçici. Devam etmek için kendi şifreni belirle.</value></data>
+  <data name="SignInFailed" xml:space="preserve"><value>Kullanıcı adı veya şifre yanlış. Çok deneme yaptıysan 5 dakika bekle.</value></data>
+  <data name="PlainHttp" xml:space="preserve"><value>Bu bağlantı şifreli değil. Şifren ağda okunabilir.</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>ZeroSrv'yi kur</value></data>
+  <data name="SetupIntro" xml:space="preserve"><value>Yönetici hesabını oluştur. Kurulum kodu sunucu logunda:</value></data>
+  <data name="SetupCode" xml:space="preserve"><value>Kurulum kodu</value></data>
+  <data name="SetupCodeWrong" xml:space="preserve"><value>Kurulum kodu yanlış</value></data>
+  <data name="SetupFinish" xml:space="preserve"><value>Yönetici hesabını oluştur</value></data>
+  <data name="UserNameInvalid" xml:space="preserve"><value>Yalnızca harf (Türkçe karakter hariç), rakam ve . - _ @ kullan</value></data>
+  <data name="UserNameTaken" xml:space="preserve"><value>Bu kullanıcı adı alınmış</value></data>
+  <data name="ForbiddenTitle" xml:space="preserve"><value>Erişim yok</value></data>
+  <data name="ErrorForbidden" xml:space="preserve"><value>Hesabının buna yetkisi yok.</value></data>
+  <data name="UsersIntro" xml:space="preserve"><value>Bu panele giriş yapabilen kişiler.</value></data>
+  <data name="AddUser" xml:space="preserve"><value>Kullanıcı ekle</value></data>
+  <data name="Role" xml:space="preserve"><value>Rol</value></data>
+  <data name="RoleAdmin" xml:space="preserve"><value>Yönetici</value></data>
+  <data name="RoleOperator" xml:space="preserve"><value>Operatör</value></data>
+  <data name="RoleViewer" xml:space="preserve"><value>İzleyici</value></data>
+  <data name="RoleAdminHint" xml:space="preserve"><value>Kullanıcılar ve ağ silme dahil her şeyi yapabilir.</value></data>
+  <data name="RoleOperatorHint" xml:space="preserve"><value>Ağ ve üye ekleyip düzenleyebilir.</value></data>
+  <data name="RoleViewerHint" xml:space="preserve"><value>Yalnızca görebilir.</value></data>
+  <data name="LastSignIn" xml:space="preserve"><value>Son giriş</value></data>
+  <data name="Never" xml:space="preserve"><value>Hiç</value></data>
+  <data name="Active" xml:space="preserve"><value>Etkin</value></data>
+  <data name="ActiveUser" xml:space="preserve"><value>{0} giriş yapabilsin</value></data>
+  <data name="You" xml:space="preserve"><value>Sen</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Şifreyi sıfırla</value></data>
+  <data name="ResetPasswordText" xml:space="preserve"><value>{0} oturumdan çıkarılır ve yeni şifreyle girer.</value></data>
+  <data name="DeleteUser" xml:space="preserve"><value>Kullanıcıyı kaldır</value></data>
+  <data name="DeleteUserText" xml:space="preserve"><value>{0} oturumdan çıkarılır ve bir daha giriş yapamaz.</value></data>
+  <data name="TemporaryPasswordText" xml:space="preserve"><value>Bu şifreyi {0} kullanıcısına ilet. Yalnızca bir kez gösterilir ve ilk girişte değiştirilmesi gerekir.</value></data>
+  <data name="Done" xml:space="preserve"><value>Tamam</value></data>
+  <data name="UserOwnAccount" xml:space="preserve"><value>Kendi hesabını buradan değiştiremezsin</value></data>
+  <data name="UserNotFound" xml:space="preserve"><value>Bu kullanıcı artık yok</value></data>
+  <data name="Account" xml:space="preserve"><value>Hesap</value></data>
+  <data name="ControllerAddress" xml:space="preserve"><value>Adres</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Hesabın bu ağı yalnızca görüntüleyebilir.</value></data>
+  <data name="TabRules" xml:space="preserve"><value>Trafik kuralları</value></data>
+  <data name="RulesTitle" xml:space="preserve"><value>Trafik kuralları</value></data>
+  <data name="RulesHint" xml:space="preserve"><value>Her üyede yukarıdan aşağıya uygulanır, ilk eşleşen kural karar verir. Hiçbir kuralın kabul etmediği trafik düşer.</value></data>
+  <data name="RulesDocs" xml:space="preserve"><value>Kural dili</value></data>
+  <data name="RulesChangedOutside" xml:space="preserve"><value>Bu kurallar panelin dışında değiştirilmiş. Burada controller'ın şu an uyguladığı hali görünüyor.</value></data>
+  <data name="RulesUnreadable" xml:space="preserve"><value>Bu kurallarda bu düzenleyicinin gösteremediği bir şey var. Kaydedersen yerine yenisi geçer.</value></data>
+  <data name="RulesEmptyConfirm" xml:space="preserve"><value>Hiçbir kural trafiği kabul etmiyor; bu ağdaki tüm trafik durur. Yine de kaydedilsin mi?</value></data>
+  <data name="RulesStop" xml:space="preserve"><value>Tüm trafiği durdur</value></data>
+  <data name="RulesExample" xml:space="preserve"><value>Örnekten başla</value></data>
+  <data name="RulesExampleDefault" xml:space="preserve"><value>Her şeye izin ver</value></data>
+  <data name="RulesExampleWeb" xml:space="preserve"><value>Yalnızca SSH ve web</value></data>
+  <data name="RulesExampleTeams" xml:space="preserve"><value>Ekipler ayrı</value></data>
+  <data name="RulesUsed" xml:space="preserve"><value>Etiket ve yetenekler Üyeler sekmesinde, üyenin düzenleme penceresinden atanır.</value></data>
+  <data name="RuleErrorAt" xml:space="preserve"><value>Satır {0}: {1}</value></data>
+  <data name="RuleUnexpectedEnd" xml:space="preserve"><value>";" ya da metnin sonundan önce eksik bir şey var</value></data>
+  <data name="RuleUnexpectedWord" xml:space="preserve"><value>"{0}" burada olmamalı</value></data>
+  <data name="RuleUnknownName" xml:space="preserve"><value>"{0}" yukarıda tanımlı değil</value></data>
+  <data name="RuleBadValue" xml:space="preserve"><value>"{0}" geçerli bir değer değil</value></data>
+  <data name="RuleBadName" xml:space="preserve"><value>"{0}" ad olarak kullanılamaz</value></data>
+  <data name="RuleDuplicateName" xml:space="preserve"><value>"{0}" zaten tanımlı</value></data>
+  <data name="RuleDuplicateId" xml:space="preserve"><value>{0} ID'si zaten kullanılmış</value></data>
+  <data name="RuleMissingId" xml:space="preserve"><value>"{0}" için id gerekli</value></data>
+  <data name="RuleLeadingOperator" xml:space="preserve"><value>ilk koşul "{0}" ile başlayamaz</value></data>
+  <data name="RuleMacroArguments" xml:space="preserve"><value>"{0}" yanlış sayıda değerle kullanılmış</value></data>
+  <data name="RuleMacroTooDeep" xml:space="preserve"><value>"{0}" çok fazla makro içeriyor</value></data>
+  <data name="RuleTooManyRules" xml:space="preserve"><value>çok fazla kural (sınır 1024)</value></data>
+  <data name="RuleTooManyCapabilityRules" xml:space="preserve"><value>bir yetenekte çok fazla kural (sınır 64)</value></data>
+  <data name="RuleTooManyDefinitions" xml:space="preserve"><value>çok fazla etiket ya da yetenek (sınır 128)</value></data>
+  <data name="MembersWaiting" xml:space="preserve"><value>{0} üye onay bekliyor</value></data>
+  <data name="ApproveAll" xml:space="preserve"><value>Tümünü onayla</value></data>
+  <data name="ApproveAllText" xml:space="preserve"><value>Şu üyeler erişim alır: {0}</value></data>
+  <data name="Tag" xml:space="preserve"><value>Etiket: {0}</value></data>
+  <data name="TagInvalid" xml:space="preserve"><value>Bu etiket için geçerli bir değer değil</value></data>
+  <data name="TagNumberHint" xml:space="preserve"><value>Bir sayı. Boş: kurallardaki varsayılan.</value></data>
+  <data name="TagNamesHint" xml:space="preserve"><value>Şunlardan biri: {0}. Boş: kurallardaki varsayılan.</value></data>
+  <data name="TagFlagHint" xml:space="preserve"><value>Şunlardan biri ya da birkaçı: {0}. Boş: kurallardaki varsayılan.</value></data>
+  <data name="CapabilityHint" xml:space="preserve"><value>Trafik kurallarındaki bir yetenek.</value></data>
+  <data name="Backup" xml:space="preserve"><value>Yedek</value></data>
+  <data name="BackupHint" xml:space="preserve"><value>Controller kimliğini, tüm ağları, üyeleri ve kuralları içerir. Panel kullanıcıları dahil değildir. Bu dosyayı ve şifresini ele geçiren, ağlarını devralabilir.</value></data>
+  <data name="BackupPassword" xml:space="preserve"><value>Yedek şifresi</value></data>
+  <data name="BackupPasswordHint" xml:space="preserve"><value>En az 12 karakter. Unutulursa kurtarılamaz, iyi sakla.</value></data>
+  <data name="BackupDownload" xml:space="preserve"><value>Yedeği indir</value></data>
+  <data name="BackupFile" xml:space="preserve"><value>Yedek dosyası</value></data>
+  <data name="Restore" xml:space="preserve"><value>Geri yükle</value></data>
+  <data name="RestoreHint" xml:space="preserve"><value>Bu controller'ın kimliğinin ve tüm ağlarının yerine geçer. Ağ ID'leri aynı kalır, üyeler kendiliğinden yeniden bağlanır. Eski sunucu kapalı olmalı: aynı kimlikle iki controller ağları bozar.</value></data>
+  <data name="RestoreConfirm" xml:space="preserve"><value>Bu controller'daki her şeyin yerine geçsin</value></data>
+  <data name="RestoreOk" xml:space="preserve"><value>Yedek kabul edildi. Controller birkaç saniye içinde onunla yeniden başlar.</value></data>
+  <data name="RestoreWrongPassword" xml:space="preserve"><value>Şifre yanlış ya da dosya bozuk</value></data>
+  <data name="RestoreNotABackup" xml:space="preserve"><value>Bu bir ZeroSrv yedeği değil</value></data>
+  <data name="RestoreInvalid" xml:space="preserve"><value>Yedeğin içeriği geçerli değil; hiçbir şey değişmedi</value></data>
+  <data name="RestoreBusy" xml:space="preserve"><value>Zaten bir geri yükleme sürüyor</value></data>
+  <data name="RelayedHint" xml:space="preserve"><value>Aktarma sunucusu üzerinden ulaşılıyor. Kapatılan bir cihaz yaklaşık 9 dakika daha böyle görünebilir.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>Yedek geri yüklenemedi, hiçbir şey değişmedi. Diskte yer açıp yeniden dene.</value></data>
+  <data name="AddMember" xml:space="preserve"><value>Üye ekle</value></data>
+  <data name="AddMemberHint" xml:space="preserve"><value>Cihaz ağa katıldığında onay beklemez.</value></data>
+  <data name="DeviceId" xml:space="preserve"><value>Cihaz ID</value></data>
+  <data name="DeviceIdHint" xml:space="preserve"><value>10 karakter. ZeroTier uygulamasında ya da cihazda "zerotier-cli info" ile görünür.</value></data>
+  <data name="DeviceIdInvalid" xml:space="preserve"><value>10 karakterlik cihaz ID'sini gir (0-9, a-f)</value></data>
+  <data name="MemberAdded" xml:space="preserve"><value>{0} eklendi</value></data>
+  <data name="ErrorAlreadyExists" xml:space="preserve"><value>Bu cihaz zaten bu ağda.</value></data>
+  <data name="MembersTotal" xml:space="preserve"><value>{0:N0} cihaz</value></data>
+  <data name="MembersOnline" xml:space="preserve"><value>{0:N0} çevrimiçi</value></data>
+  <data name="MembersOffline" xml:space="preserve"><value>{0:N0} çevrimdışı</value></data>
+  <data name="MembersPending" xml:space="preserve"><value>{0:N0} onay bekliyor</value></data>
+  <data name="TwoFactor" xml:space="preserve"><value>İki adımlı giriş</value></data>
+  <data name="TwoFactorShort" xml:space="preserve"><value>İki adımlı</value></data>
+  <data name="TwoFactorPrompt" xml:space="preserve"><value>Doğrulama uygulamandaki kodu ya da bir kurtarma kodunu gir.</value></data>
+  <data name="Code" xml:space="preserve"><value>Kod</value></data>
+  <data name="CodeWrong" xml:space="preserve"><value>Kod yanlış ya da daha önce kullanılmış</value></data>
+  <data name="CodeOrRecovery" xml:space="preserve"><value>Uygulamadan ya da bir kurtarma kodu</value></data>
+  <data name="TwoFactorOn" xml:space="preserve"><value>İki adımlı giriş açıldı.</value></data>
+  <data name="RecoveryCodesText" xml:space="preserve"><value>Telefonunu kaybedersen bu kodların her biriyle bir kez giriş yapabilirsin. Güvenli bir yere kaydet, bir daha gösterilmez.</value></data>
+  <data name="RecoveryCodesSaved" xml:space="preserve"><value>Kodları kaydettim</value></data>
+  <data name="TwoFactorDisableText" xml:space="preserve"><value>Açık. {0} kurtarma kodun kaldı. Yeni kodlar için kapatıp yeniden aç.</value></data>
+  <data name="TwoFactorDisable" xml:space="preserve"><value>İki adımlı girişi kapat</value></data>
+  <data name="TwoFactorEnable" xml:space="preserve"><value>Aç</value></data>
+  <data name="TwoFactorManage" xml:space="preserve"><value>Yönet</value></data>
+  <data name="TwoFactorIsOn" xml:space="preserve"><value>Açık</value></data>
+  <data name="TwoFactorIsOff" xml:space="preserve"><value>Kapalı. Açınca şifreden sonra telefonundaki kod da istenir.</value></data>
+  <data name="TwoFactorSetupText" xml:space="preserve"><value>QR kodu bir doğrulama uygulamasıyla okut (Google Authenticator, 1Password, Aegis…), sonra gösterdiği kodu gir.</value></data>
+  <data name="QrCode" xml:space="preserve"><value>Doğrulama uygulaması için QR kod</value></data>
+  <data name="QrCodeManual" xml:space="preserve"><value>Okutamıyor musun?</value></data>
+  <data name="TwoFactorResetText" xml:space="preserve"><value>{0} oturumdan çıkarılır ve bundan sonra yalnızca şifreyle girebilir.</value></data>
+  <data name="UserPasswordHint" xml:space="preserve"><value>En az 12 karakter. Boş bırakırsan şifre üretilir.</value></data>
+  <data name="MustChange" xml:space="preserve"><value>İlk girişte değiştirsin</value></data>
+  <data name="MustChangeHint" xml:space="preserve"><value>Böylece şifreyi yalnızca kendisi bilir.</value></data>
+  <data name="GeneratedPasswordText" xml:space="preserve"><value>Bu şifreyi {0} kullanıcısına ilet. Yalnızca bir kez gösterilir.</value></data>
+  <data name="Ban" xml:space="preserve"><value>Engelle</value></data>
+  <data name="Unban" xml:space="preserve"><value>Engeli kaldır</value></data>
+  <data name="Banned" xml:space="preserve"><value>Engelli</value></data>
+  <data name="BannedDevices" xml:space="preserve"><value>Engelliler ({0:N0})</value></data>
+  <data name="BanMember" xml:space="preserve"><value>{0} cihazını engelle</value></data>
+  <data name="UnbanMember" xml:space="preserve"><value>{0} engelini kaldır</value></data>
+  <data name="BanMemberText" xml:space="preserve"><value>Cihazın bu ağa erişimi kesilir, listeden çıkar ve bir daha onay beklemez. Engeli sonra kaldırabilirsin.</value></data>
+  <data name="MemberBanned" xml:space="preserve"><value>{0} engellendi</value></data>
+  <data name="MemberUnbanned" xml:space="preserve"><value>{0} yeniden onay bekliyor</value></data>
+  <data name="ErrorBanned" xml:space="preserve"><value>Bu cihaz bu ağda engelli. Önce engelini kaldır.</value></data>
+  <data name="ErrorHasBans" xml:space="preserve"><value>Bu ağda engelli cihazlar var; ağ herkese açılırsa girebilirler. Önce engelleri kaldır.</value></data>
+  <data name="ErrorPublicNetwork" xml:space="preserve"><value>Herkese açık ağa her cihaz girebilir, bu yüzden engelleme çalışmaz. Önce ağı özel yap.</value></data>
+  <data name="All" xml:space="preserve"><value>Tümü</value></data>
+  <data name="AllNetworks" xml:space="preserve"><value>Bütün ağlar</value></data>
+  <data name="AllNetworksHint" xml:space="preserve"><value>Sonradan eklenenler dahil. Kapalıyken yalnızca seçtiklerini görür ve ağ oluşturamaz.</value></data>
+  <data name="NetworkCount" xml:space="preserve"><value>{0:N0} ağ</value></data>
+  <data name="NetworkAccessText" xml:space="preserve"><value>{0} hangi ağları kullanabilsin? Rolündeki yetkiler bu ağlarda geçerli olur. Kaydedince oturumu kapanır.</value></data>
+  <data name="Transfer" xml:space="preserve"><value>Dışa ve içe aktar</value></data>
+  <data name="Export" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="Import" xml:space="preserve"><value>İçe aktar</value></data>
+  <data name="ExportNetwork" xml:space="preserve"><value>Ayarları dışa aktar</value></data>
+  <data name="ExportNetworkHint" xml:space="preserve"><value>IP aralığı, rotalar, DNS, IPv6, erişim ve trafik kuralları tek dosyada. Üyeler dahil değildir; onlar Ayarlar altındaki yedekte.</value></data>
+  <data name="ImportNetwork" xml:space="preserve"><value>Ayarları içe aktar</value></data>
+  <data name="ImportNetworkHint" xml:space="preserve"><value>Bu ağın ayarlarını ve kurallarını dosyadakilerle değiştirir. Adı, ID'si ve üyeleri kalır.</value></data>
+  <data name="ImportText" xml:space="preserve"><value>“{0}” ağının ayarları, rotalar: {1}. Bu ağın ayarlarının ve trafik kurallarının yerine geçer. Adresi bu rotaların dışında kalan üyelerin bağlantısı, yeni adres alana kadar kesilir.</value></data>
+  <data name="ImportPublicText" xml:space="preserve"><value>Ağ herkese açılır: her cihaz onaysız girer.</value></data>
+  <data name="ImportInvalid" xml:space="preserve"><value>Bu bir ağ ayarı dosyası değil ya da içinde geçersiz bir değer var. Hiçbir şey değişmedi.</value></data>
+  <data name="ImportNoRules" xml:space="preserve"><value>Dosyada trafik kuralı yok; kurallar olduğu gibi kaldı.</value></data>
+  <data name="BackupFileHint" xml:space="preserve"><value>Yedek bölümünden indirdiğin .zsb dosyası</value></data>
+</root>

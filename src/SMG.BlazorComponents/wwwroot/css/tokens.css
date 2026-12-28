@@ -1,0 +1,45 @@
+/* SMG design tokens. Kaynak: "VoxAI Design System" artifact'i (tokens.json).
+   Koyu tema <html data-theme="dark"> ile açılır. */
+
+*:focus { outline: none; }
+*:focus-visible { outline: 2px solid var(--vx-primary); outline-offset: 2px; }
+h1:focus-visible, [tabindex="-1"]:focus-visible { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+:root{
+  /* Brand ramp — SMG Orange (Pantone Orange 021 C) */
+  --vx-brand-50:#FFF1EA;--vx-brand-100:#FFDDCC;--vx-brand-200:#FFB997;--vx-brand-300:#FF9362;--vx-brand-400:#FF6E2E;--vx-brand-500:#FE5000;--vx-brand-600:#E84600;--vx-brand-700:#C23A02;--vx-brand-800:#992E06;--vx-brand-900:#7A2608;
+  /* Neutrals — cool gray (Cool Gray 11 = 700, Cool Gray 7 = 500) */
+  --vx-neutral-0:#FFFFFF;--vx-neutral-25:#FAFBFB;--vx-neutral-50:#F4F5F6;--vx-neutral-100:#ECEDEF;--vx-neutral-200:#E2E3E5;--vx-neutral-300:#D1D3D6;--vx-neutral-400:#AEB0B4;--vx-neutral-500:#97999B;--vx-neutral-600:#73767A;--vx-neutral-700:#53565A;--vx-neutral-800:#3A3D42;--vx-neutral-900:#26292E;
+  /* Semantic — solid / tint bg / text-on-tint */
+  --vx-success:#1E9E5A;--vx-success-bg:#E7F6EE;--vx-success-text:#146C3E;
+  --vx-warning:#E08600;--vx-warning-bg:#FCF0DA;--vx-warning-text:#8A5300;
+  --vx-danger:#E0342B;--vx-danger-bg:#FCEAE9;--vx-danger-text:#9C201A;
+  --vx-info:#2D6CDF;--vx-info-bg:#E9F0FD;--vx-info-text:#1B4699;
+  /* Semantic roles — light-first (dark swaps below) */
+  --vx-bg:var(--vx-neutral-50);--vx-surface:var(--vx-neutral-0);--vx-surface-2:var(--vx-neutral-25);--vx-border:var(--vx-neutral-200);--vx-border-strong:var(--vx-neutral-300);--vx-text:#2C2F34;--vx-text-2:var(--vx-neutral-700);--vx-text-3:var(--vx-neutral-500);--vx-primary:var(--vx-brand-500);--vx-primary-hover:var(--vx-brand-600);--vx-on-primary:#FFFFFF;--vx-focus-ring:0 0 0 3px rgba(254,80,0,.25);
+  /* Typography */
+  --vx-font-sans:'Inter',-apple-system,'Segoe UI',system-ui,sans-serif;--vx-font-display:var(--vx-font-sans);
+  --vx-text-display:1.75rem;--vx-text-h1:1.375rem;--vx-text-h2:1.125rem;--vx-text-h3:1rem;--vx-text-body:.9375rem;--vx-text-sm:.8125rem;--vx-text-xs:.72rem;
+  --vx-weight-regular:400;--vx-weight-medium:500;--vx-weight-semibold:600;--vx-leading-body:1.5;--vx-leading-tight:1.2;
+  /* Spacing (×4) · radius · elevation · motion */
+  --vx-space-1:4px;--vx-space-2:8px;--vx-space-3:12px;--vx-space-4:16px;--vx-space-5:20px;--vx-space-6:24px;--vx-space-8:32px;--vx-space-10:40px;--vx-space-12:48px;
+  --vx-radius-sm:8px;--vx-radius-md:10px;--vx-radius-lg:14px;--vx-radius-xl:18px;--vx-radius-pill:999px;
+  --vx-shadow-sm:0 1px 2px rgba(20,22,26,.06);--vx-shadow-md:0 4px 16px rgba(20,22,26,.08);--vx-shadow-lg:0 12px 32px rgba(20,22,26,.12);
+  --vx-ease:cubic-bezier(.2,.6,.2,1);--vx-dur:160ms;
+}
+[data-theme="dark"]{--vx-bg:#161719;--vx-surface:#1E2022;--vx-surface-2:#26282B;--vx-border:#313438;--vx-border-strong:#3C4045;--vx-text:#F1F2F3;--vx-text-2:#BFC1C4;--vx-text-3:#95989C;--vx-primary-hover:var(--vx-brand-400);--vx-success-bg:#12301F;--vx-success-text:#6FD3A0;--vx-warning-bg:#34260A;--vx-warning-text:#F5B94F;--vx-danger-bg:#341312;--vx-danger-text:#FF8F88;--vx-info-bg:#122039;--vx-info-text:#8DB4FF;
+  /* Dark neutral ramp — MUST be overridden too: components use --vx-neutral-* for hover/subtle
+     backgrounds. Without this they stayed light (#ECEDEF) in dark mode → light bg + light text =
+     unreadable (e.g. sidebar hover). Inverted: low = dark surfaces, high = light (text). */
+  --vx-neutral-0:#1A1B1E;--vx-neutral-25:#1E2022;--vx-neutral-50:#232528;--vx-neutral-100:#2B2D31;--vx-neutral-200:#33363A;--vx-neutral-300:#3C4045;--vx-neutral-400:#565A5F;--vx-neutral-500:#8A8D91;--vx-neutral-600:#A9ACB0;--vx-neutral-700:#C6C8CB;--vx-neutral-800:#DEDFE1;--vx-neutral-900:#EDEEEF;
+  /* Subtle brand tint (active nav bg) → dark; the active text switches to a lighter brand below. */
+  --vx-brand-50:#2A1A0F;--vx-brand-700:#FF9362;}
+@media (prefers-reduced-motion:reduce){:root{--vx-dur:0ms}}

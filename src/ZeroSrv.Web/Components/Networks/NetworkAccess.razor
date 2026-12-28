@@ -1,0 +1,30 @@
+@* Which networks a user may see. *@
+<div class="zs-setting">
+    <div><strong>@L["AllNetworks"]</strong><span>@L["AllNetworksHint"]</span></div>
+    <SmgSwitch On="Selected is null" Label="@L["AllNetworks"]" OnChanged="on => SelectedChanged.InvokeAsync(on ? null : [])" />
+</div>
+@if (Selected is not null)
+{
+    <div class="zs-networks" role="group" aria-label="@L["Networks"]">
+        @foreach (var network in Networks.OrderBy(n => n.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            <SmgCheckbox @key="network.Id" Checked="Selected.Contains(network.Id)" CheckedChanged="on => Toggle(network.Id, on)">
+                @(network.Name.Length > 0 ? network.Name : L["Unnamed"]) <code>@network.Id</code>
+            </SmgCheckbox>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<NetworkSummary> Networks { get; set; } = [];
+
+    /// <summary>Null means every network, including future ones.</summary>
+    [Parameter] public HashSet<string>? Selected { get; set; }
+    [Parameter] public EventCallback<HashSet<string>?> SelectedChanged { get; set; }
+
+    private void Toggle(string id, bool on)
+    {
+        if (on) Selected!.Add(id);
+        else Selected!.Remove(id);
+    }
+}

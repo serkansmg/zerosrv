@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # Bilinen açığı olan paketler restore sırasında hata verir (NuGetAudit + TreatWarningsAsErrors).
+      - run: dotnet restore ZeroSrv.slnx
+      - run: dotnet build ZeroSrv.slnx --no-restore -c Release
+      - run: dotnet test ZeroSrv.slnx --no-build -c Release
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Yayınlanan imajın yerine bu daldaki derlenir.
+      - run: docker build -f deploy/web/Dockerfile -t "$(docker compose config --images | grep /zerosrv)" .
+      - run: docker compose build controller
+      - run: docker run --rm --user 1654 --tmpfs /data:uid=1654 -v "$PWD/tests/entrypoint.sh:/test.sh:ro" zerosrv-controller sh /test.sh
+      - run: docker compose up -d --build --wait --wait-timeout 120
+      - run: curl -fsS http://127.0.0.1:8080/health | grep '"controller":"ok"'

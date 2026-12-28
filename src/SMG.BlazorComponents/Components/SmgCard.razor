@@ -1,0 +1,52 @@
+@* SMG.BlazorComponents/Components/SmgCard.razor — surface card (optional header + body + footer). Ported from VA1 .card. *@
+@namespace SMG.BlazorComponents
+
+<div class="smg-card @CssClass">
+    @if (HasHeader)
+    {
+        <div class="smg-card__head">
+            <div class="smg-card__heading">
+                @if (!string.IsNullOrEmpty(Icon))
+                {
+                    <SmgIcon Name="@Icon" Size="18" Class="smg-card__head-icon" />
+                }
+                <div>
+                    @if (!string.IsNullOrEmpty(Title))
+                    {
+                        <div class="smg-card__title">@Title</div>
+                    }
+                    @if (!string.IsNullOrEmpty(Subtitle))
+                    {
+                        <div class="smg-card__sub">@Subtitle</div>
+                    }
+                </div>
+            </div>
+            @if (HeaderRight != null)
+            {
+                <div class="smg-card__head-right">@HeaderRight</div>
+            }
+        </div>
+    }
+    <div class="smg-card__body">@ChildContent</div>
+    @if (Footer != null)
+    {
+        <div class="smg-card__footer">@Footer</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+
+    /// <summary>Optional leading SmgIcon name in the header.</summary>
+    [Parameter] public string? Icon { get; set; }
+
+    /// <summary>Optional content on the right of the header (actions, badge…).</summary>
+    [Parameter] public RenderFragment? HeaderRight { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    private bool HasHeader => !string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(Subtitle) || HeaderRight != null;
+}
