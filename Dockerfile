@@ -1,4 +1,4 @@
-# The ZeroTier controller. ZeroTier is installed on your machine, from its own repository.
+# The ZeroTier controller. ZeroTier is installed inside this image, from its own repository.
 FROM debian:trixie-slim
 COPY --from=smgteknik/zerosrv:2.2.0 /controller /usr/local/bin
 RUN install-zerotier 1.16.2

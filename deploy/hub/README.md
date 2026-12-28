@@ -21,6 +21,19 @@ Platforms: `linux/amd64`, `linux/arm64`
 | `2.1.0`, `2.0.0` | Earlier versions, with Docker volumes. See "Updating". |
 | `latest`, `1.0.0` | The old version. **Do not replace it with 2.x in place:** the setup and the data are different. |
 
+## Why two containers?
+
+| Container | What it does |
+|---|---|
+| `controller` | ZeroTier itself. Holds your networks and talks to the devices on UDP 9993. |
+| `web` | The panel you open in the browser. |
+
+- **The networks do not depend on the panel.** You can restart or update `web`, and devices stay connected.
+- **The panel is kept away from the identity.** It can read the controller's files but not change them, and the controller has no web page to attack.
+- **ZeroTier has its own licence.** We do not distribute it, so the `controller` image is built by Docker on your server; `web` is downloaded ready to run.
+
+Both run inside Docker. Nothing is installed on the server itself.
+
 ## Install
 
 You need a server with Docker Compose, and UDP port 9993 open.
@@ -59,7 +72,7 @@ services:
 `Dockerfile`
 
 ```dockerfile
-# The ZeroTier controller. ZeroTier is installed on your machine, from its own repository.
+# The ZeroTier controller. ZeroTier is installed inside this image, from its own repository.
 FROM debian:trixie-slim
 COPY --from=smgteknik/zerosrv:2.2.0 /controller /usr/local/bin
 RUN install-zerotier 1.16.2
@@ -67,7 +80,7 @@ HEALTHCHECK CMD ["controller-health"]
 CMD ["controller"]
 ```
 
-**2.** Start it. The first time takes a few minutes, because ZeroTier is installed on your machine:
+**2.** Start it. The first time takes a few minutes, because Docker builds the controller image and downloads ZeroTier into it. Nothing is installed on the machine itself:
 
 ```bash
 docker compose up -d
@@ -190,4 +203,4 @@ Always set `ZEROSRV_ADMIN_PASSWORD`: without it, a publicly known default is use
 
 ## Licence
 
-ZeroSrv is MIT licensed. This image does not contain ZeroTier: it is installed on your machine from ZeroTier's official repository, under ZeroTier's licence, which has separate terms for commercial use of the network controller. Following them is your responsibility. ZeroSrv is not affiliated with ZeroTier, Inc.
+ZeroSrv is MIT licensed. This image does not contain ZeroTier: the controller image, which Docker builds from the `Dockerfile` above, gets it from ZeroTier's official repository, under ZeroTier's licence, which has separate terms for commercial use of the network controller. Following them is your responsibility. ZeroSrv is not affiliated with ZeroTier, Inc.

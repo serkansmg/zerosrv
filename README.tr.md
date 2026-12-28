@@ -25,6 +25,19 @@ http://localhost:8080 adresini aç ve giriş yap. Bütün veriler bu dosyaların
 
 Panel yalnızca sunucunun kendisinden açılır. Başka bilgisayarlar için önüne HTTPS'li bir vekil (nginx, Caddy) koy ve `environment` altına `TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16` ekle. Örnek vekil ayarları: [deploy/hub/README.md](deploy/hub/README.md) (İngilizce).
 
+## Neden iki container var?
+
+| Container | Görevi |
+|---|---|
+| `controller` | ZeroTier'in kendisi. Ağların burada durur, cihazlarla UDP 9993 üzerinden konuşur. |
+| `web` | Tarayıcıda açtığın panel. |
+
+- **Ağlar panele bağlı değildir.** `web` yeniden başlasa ya da güncellense de cihazlar bağlı kalır.
+- **Panel kimliğe dokunamaz.** Controller'ın dosyalarını okur ama değiştiremez; controller'ın da saldırılacak bir web sayfası yoktur.
+- **ZeroTier'in lisansı ayrıdır.** Onu biz dağıtmıyoruz; bu yüzden `controller` imajını Docker senin sunucunda derler, `web` ise hazır iner.
+
+İkisi de Docker içinde çalışır; sunucunun kendisine bir şey kurulmaz.
+
 ## Yedek
 
 Ayarlar → Yedek; controller kimliğini, ağları, üyeleri ve kuralları tek bir şifreli dosyada indirir. Panel kullanıcıları dahil değildir.
@@ -81,7 +94,7 @@ docker compose exec web zerosrv reset-password KULLANICI
 
 ## ZeroTier lisansı
 
-ZeroSrv, ZeroTier'i içermez. Controller imajı ZeroTier'in resmi paket deposundan kendi makinende kurulur ve ZeroTier'in lisansına tabidir; ağ controller'ının ticari kullanımı için ayrı koşullar vardır. Bunlara uymak kullanıcının sorumluluğundadır.
+ZeroSrv, ZeroTier'i içermez. Controller imajını Docker, `Dockerfile` ile senin makinende derler; ZeroTier bu imajın içine resmi paket deposundan kurulur ve ZeroTier'in lisansına tabidir; ağ controller'ının ticari kullanımı için ayrı koşullar vardır. Bunlara uymak kullanıcının sorumluluğundadır.
 
 ZeroSrv'nin ZeroTier, Inc. ile bağı yoktur. ZeroTier onların markasıdır.
 

@@ -8,7 +8,8 @@ inbox=/data/restore
 
 # Bağlanan klasörü Docker root adına açar. Sahibi panelle ortak kullanıcı (1654) yapılır, sonra root bırakılır.
 if [ "$(id -u)" = 0 ]; then
-    chown -Rh 1654:1654 /data && chmod 700 /data || exit 1
+    # Klasörler sahiplikten önce açılır: panel aynı anda başlarken Docker "controller" klasörünü root adına açabilir.
+    mkdir -p "$home" "$inbox" && chown -Rh 1654:1654 /data && chmod 700 /data || exit 1
     exec setpriv --reuid=1654 --regid=1654 --clear-groups --inh-caps=-all --bounding-set=-all --no-new-privs "$0"
 fi
 mkdir -p "$home" "$inbox" || exit 1

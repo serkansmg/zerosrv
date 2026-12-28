@@ -28,3 +28,5 @@ jobs:
       - run: docker run --rm --user 1654 --tmpfs /data:uid=1654 -v "$PWD/tests/entrypoint.sh:/test.sh:ro" zerosrv-controller sh /test.sh
       - run: docker compose up -d --build --wait --wait-timeout 120
       - run: curl -fsS http://127.0.0.1:8080/health | grep '"controller":"ok"'
+      - if: failure()
+        run: docker compose ps -a; docker compose logs --no-color; docker inspect zerosrv-controller-1 --format '{{json .State}}'; sudo ls -lan data data/controller

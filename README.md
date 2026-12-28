@@ -25,6 +25,19 @@ Open http://localhost:8080 and sign in. Everything is kept in the `data` folder 
 
 Settings, HTTPS, updating and moving from ztncui are explained in [deploy/hub/README.md](deploy/hub/README.md).
 
+## Why two containers?
+
+| Container | What it does |
+|---|---|
+| `controller` | ZeroTier itself. Holds your networks and talks to the devices on UDP 9993. |
+| `web` | The panel you open in the browser. |
+
+- **The networks do not depend on the panel.** You can restart or update `web`, and devices stay connected.
+- **The panel is kept away from the identity.** It can read the controller's files but not change them, and the controller has no web page to attack.
+- **ZeroTier has its own license.** We do not distribute it, so the `controller` image is built by Docker on your server; `web` is downloaded ready to run.
+
+Both run inside Docker. Nothing is installed on the server itself.
+
 ## Backup
 
 Settings → Backup downloads one encrypted file with the controller's identity, networks, members and rules. Panel users are not included.
@@ -55,7 +68,7 @@ docker compose exec web zerosrv reset-password USERNAME
 
 ## ZeroTier license
 
-ZeroSrv does not contain ZeroTier. The controller image is built on your machine from ZeroTier's official package repository, and ZeroTier's own license applies to it; the network controller has separate terms for commercial use. Complying with them is your responsibility.
+ZeroSrv does not contain ZeroTier. Docker builds the controller image on your machine and installs ZeroTier inside it from ZeroTier's official package repository. ZeroTier's own license applies to it, and the network controller has separate terms for commercial use. Complying with them is your responsibility.
 
 ZeroSrv is not affiliated with ZeroTier, Inc. ZeroTier is their trademark.
 
