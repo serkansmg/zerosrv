@@ -235,7 +235,19 @@
   <data name="RuleTooManyDefinitions" xml:space="preserve"><value>çok fazla etiket ya da yetenek (sınır 128)</value></data>
   <data name="MembersWaiting" xml:space="preserve"><value>{0} üye onay bekliyor</value></data>
   <data name="ApproveAll" xml:space="preserve"><value>Tümünü onayla</value></data>
-  <data name="ApproveAllText" xml:space="preserve"><value>Şu üyeler erişim alır: {0}</value></data>
+  <data name="Approve" xml:space="preserve"><value>Onayla</value></data>
+  <data name="Revoke" xml:space="preserve"><value>Erişimi kapat</value></data>
+  <data name="SelectAllMembers" xml:space="preserve"><value>Tümünü seç ({0:N0})</value></data>
+  <data name="ClearSelection" xml:space="preserve"><value>Seçimi temizle</value></data>
+  <data name="BulkTitle" xml:space="preserve"><value>{0}: {1:N0} cihaz</value></data>
+  <data name="BulkDone" xml:space="preserve"><value>{0}: {1:N0} cihaz için tamamlandı</value></data>
+  <data name="BulkMembers" xml:space="preserve"><value>Cihazlar: {0}</value></data>
+  <data name="BulkMore" xml:space="preserve"><value>{0} ve {1:N0} cihaz daha</value></data>
+  <data name="BulkApproveText" xml:space="preserve"><value>Bu cihazlar ağa erişim alır.</value></data>
+  <data name="BulkRevokeText" xml:space="preserve"><value>Bu cihazlar yeniden onaylanana kadar ağı kullanamaz.</value></data>
+  <data name="BulkBanText" xml:space="preserve"><value>Bu cihazların erişimi kesilir, listeden çıkarlar ve bir daha onay beklemezler. Engeli sonra kaldırabilirsin.</value></data>
+  <data name="BulkUnbanText" xml:space="preserve"><value>Bu cihazlar yeniden onay beklemeye başlar.</value></data>
+  <data name="BulkRemoveText" xml:space="preserve"><value>Bu cihazların adları ve IP adresleri silinir. Ağdan ayrılmamış olanlar listeye yeniden düşer ve onay bekler.</value></data>
   <data name="Tag" xml:space="preserve"><value>Etiket: {0}</value></data>
   <data name="TagInvalid" xml:space="preserve"><value>Bu etiket için geçerli bir değer değil</value></data>
   <data name="TagNumberHint" xml:space="preserve"><value>Bir sayı. Boş: kurallardaki varsayılan.</value></data>

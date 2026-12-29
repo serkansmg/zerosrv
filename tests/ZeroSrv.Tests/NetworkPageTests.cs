@@ -338,6 +338,66 @@ public class NetworkPageTests : BunitContext
     }
 
     [Fact]
+    public async Task Selected_devices_are_approved_and_removed_together()
+    {
+        var before = await _controller.GetMembersAsync(Office);
+        var waiting = before.Where(m => !m.IsAuthorized).Select(m => m.Id).ToList();
+        var page = Open();
+        Assert.DoesNotContain("seçili", page.Find(".smg-grid__toolbar").TextContent);
+        foreach (var i in new[] { 0, 1, 2 }) page.FindAll("tbody .smg-checkbox")[i].Change(true);
+        Assert.Contains("3 seçili", page.Find(".smg-grid__toolbar").TextContent);
+
+        // The third one already has access, so only the two that wait are approved.
+        await BulkAsync(page, "Onayla");
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".zs-waiting")));
+        Assert.All(await _controller.GetMembersAsync(Office), m => Assert.True(m.IsAuthorized));
+        Assert.Contains("1 seçili", page.Find(".smg-grid__toolbar").TextContent);
+
+        await BulkAsync(page, "Kaldır", confirm: false);
+        Assert.Equal(before.Count, (await _controller.GetMembersAsync(Office)).Count);
+
+        await ToolbarAsync(page, $"Tümünü seç ({before.Count})");
+        Assert.Contains($"{before.Count} seçili", page.Find(".smg-grid__toolbar").TextContent);
+        await BulkAsync(page, "Kaldır");
+        page.WaitForAssertion(() => Assert.Contains("zerotier-cli join", page.Markup));
+        Assert.Empty(await _controller.GetMembersAsync(Office));
+        Assert.Equal(2, waiting.Count);
+    }
+
+    [Fact]
+    public async Task Selected_devices_are_banned_and_let_back_together()
+    {
+        var page = Open();
+        page.Find("thead .smg-checkbox").Change(true);
+        Assert.Contains("25 seçili", page.Find(".smg-grid__toolbar").TextContent);
+        page.Find("thead .smg-checkbox").Change(false);
+        foreach (var i in new[] { 0, 1 }) page.FindAll("tbody .smg-checkbox")[i].Change(true);
+
+        await BulkAsync(page, "Engelle");
+        page.WaitForAssertion(() => Assert.Equal(24, page.FindAll("tbody tr").Count));
+
+        await ToolbarAsync(page, "Engelliler (2)");
+        page.Find("thead .smg-checkbox").Change(true);
+        await BulkAsync(page, "Engeli kaldır");
+        page.WaitForAssertion(() => Assert.Equal(25, page.FindAll("tbody tr").Count));
+        Assert.Equal(2, (await _controller.GetMembersAsync(Office)).Count(m => !m.IsAuthorized));
+    }
+
+    private async Task BulkAsync(IRenderedComponent<NetworkPage> page, string action, bool confirm = true)
+    {
+        await ToolbarAsync(page, action);
+        await page.InvokeAsync(() => Services.GetRequiredService<SmgMsgService>().Resolve(confirm));
+    }
+
+    /// <summary>Waits for the button, as an earlier change may still be running.</summary>
+    private static async Task ToolbarAsync(IRenderedComponent<NetworkPage> page, string text)
+    {
+        IElement? Button() => page.FindAll(".smg-grid__toolbar button").SingleOrDefault(b => b.TextContent.Trim() == text && !b.HasAttribute("disabled"));
+        page.WaitForAssertion(() => Assert.NotNull(Button()));
+        await page.InvokeAsync(() => Button()!.Click());
+    }
+
+    [Fact]
     public async Task Another_address_loads_another_network()
     {
         var page = Open();

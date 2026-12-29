@@ -14,27 +14,59 @@
 {
     <div class="zs-waiting">
         <span>@L["MembersWaiting", waiting]</span>
-        <SmgButton Variant="secondary" Size="sm" Disabled="_busy" OnClick="ApproveAllAsync">@L["ApproveAll"]</SmgButton>
+        <SmgButton Variant="secondary" Size="sm" Disabled="_busy" OnClick="() => ApproveAsync(_members!)">@L["ApproveAll"]</SmgButton>
     </div>
 }
 
 <SmgGrid TItem="Member" Items="PageItems" TotalCount="Filtered.Count" IsLoading="_members is null && _error is null"
+         ItemKey="m => m.Id" Selection="_selected" OnSelectionChanged="StateHasChanged"
          SearchPlaceholder="@L["SearchMembers"]" InitialSortField="Name" InitialSortDirection="SmgSortDirection.Ascending"
          OnSearchChanged="e => { _search = e.SearchTerm.Trim(); _page = 1; }"
          OnSortChanged="e => _sort = e"
          OnPageChanged="e => { _page = e.Page; _pageSize = e.PageSize; }">
+    <BulkActionsTemplate>
+        <SmgButton Variant="ghost" Size="sm" Icon="x" OnClick="_selected.Clear" aria-label="@L["ClearSelection"]" title="@L["ClearSelection"]" />
+        @if (Filtered.Any(m => !_selected.Contains(m.Id)))
+        {
+            <SmgButton Variant="ghost" Size="sm" OnClick="() => _selected.UnionWith(Filtered.Select(m => m.Id))">@L["SelectAllMembers", Filtered.Count]</SmgButton>
+        }
+        @if (ShowBanned)
+        {
+            <SmgButton Variant="secondary" Size="sm" Icon="rotate-ccw" Disabled="_busy" OnClick="UnbanSelectedAsync">@L["Unban"]</SmgButton>
+        }
+        else
+        {
+            @if (Selected.Any(m => !m.IsAuthorized))
+            {
+                <SmgButton Size="sm" Icon="check" Disabled="_busy" OnClick="() => ApproveAsync(Selected)">@L["Approve"]</SmgButton>
+            }
+            @if (Selected.Any(m => m.IsAuthorized))
+            {
+                <SmgButton Variant="secondary" Size="sm" Disabled="_busy" OnClick="RevokeSelectedAsync">@L["Revoke"]</SmgButton>
+            }
+            @if (Network.IsPrivate)
+            {
+                <SmgButton Variant="secondary" Size="sm" Icon="ban" Disabled="_busy" OnClick="BanSelectedAsync">@L["Ban"]</SmgButton>
+            }
+            <SmgButton Variant="danger" Size="sm" Icon="trash-2" Disabled="_busy" OnClick="RemoveSelectedAsync">@L["Remove"]</SmgButton>
+        }
+    </BulkActionsTemplate>
     <ToolbarTemplate>
-        @if (BannedCount > 0)
+        @if (BannedCount > 0 && _selected.Count == 0)
         {
             <SmgButton Variant="@(ShowBanned ? "primary" : "ghost")" Size="sm" Icon="ban" aria-pressed="@(ShowBanned ? "true" : "false")"
                        OnClick="() => (_showBanned, _page) = (!ShowBanned, 1)">@L["BannedDevices", BannedCount]</SmgButton>
         }
-        @if (CanEdit)
+        @if (CanEdit && _selected.Count == 0)
         {
             <SmgButton Variant="secondary" Size="sm" Icon="plus" OnClick="OpenAdd">@L["AddMember"]</SmgButton>
         }
     </ToolbarTemplate>
     <Columns>
+        @if (CanEdit)
+        {
+            <SmgGridSelectColumn TItem="Member" />
+        }
         <SmgGridColumn TItem="Member" Field="Name" Title="@L["Member"]" Sortable>
             <Template Context="m">
                 <span class="zs-member">
@@ -192,6 +224,7 @@
     private int _page = 1;
     private int _pageSize = 25;
     private bool _showBanned;
+    private readonly HashSet<string> _selected = [];
 
     private bool _adding;
     private string? _id, _idError;
@@ -217,6 +250,9 @@
         {
             _members = await Controller.GetMembersAsync(Network.Id);
             _error = null;
+            _showBanned = ShowBanned;
+            // Also drops devices that someone else removed, banned or let back in.
+            _selected.IntersectWith(_members.Where(m => m.IsBanned == ShowBanned).Select(m => m.Id));
             await MembersChanged.InvokeAsync(_members);
         }
         catch (ControllerException ex) { _error = ex.Error; }
@@ -246,6 +282,8 @@
     }
 
     private IEnumerable<Member> PageItems => Filtered.Page(_page, _pageSize);
+
+    private List<Member> Selected => [.. (_members ?? []).Where(m => _selected.Contains(m.Id))];
 
     private static string DisplayName(Member m) => m.Name.Length > 0 ? m.Name : m.Id;
 
@@ -308,19 +346,37 @@
         (_editing, _name, _ips, _ipError, _bridge) = (m, m.Name, string.Join(", ", m.IpAddresses), null, m.IsBridge);
     }
 
-    private async Task ApproveAllAsync()
+    private Task ApproveAsync(IEnumerable<Member> members) => BulkAsync([.. members.Where(IsWaiting)], "Approve",
+        m => Controller.UpdateMemberAsync(Network.Id, m.Id, new MemberChanges { IsAuthorized = true }));
+
+    private Task RevokeSelectedAsync() => BulkAsync([.. Selected.Where(m => m.IsAuthorized)], "Revoke",
+        m => Controller.UpdateMemberAsync(Network.Id, m.Id, new MemberChanges { IsAuthorized = false }), danger: true);
+
+    private Task BanSelectedAsync() => BulkAsync(Selected, "Ban", m => Bans.BanAsync(Network.Id, m.Id), danger: true);
+
+    private Task UnbanSelectedAsync() => BulkAsync(Selected, "Unban", m => Bans.UnbanAsync(Network.Id, m.Id));
+
+    private Task RemoveSelectedAsync() => BulkAsync(Selected, "Remove", m => Controller.RemoveMemberAsync(Network.Id, m.Id), danger: true);
+
+    /// <summary>Asks once, then changes the members one by one. After an error, those not yet done stay selected.</summary>
+    private async Task BulkAsync(List<Member> members, string action, Func<Member, Task> change, bool danger = false)
     {
-        var waiting = _members!.Where(IsWaiting).ToList();
-        if (!await Msg.Confirm(L["ApproveAllText", string.Join(", ", waiting.Select(DisplayName))], L["ApproveAll"], confirmText: L["ApproveAll"])) return;
+        const int Named = 10;
+        var names = string.Join(", ", members.Take(Named).Select(DisplayName));
+        if (members.Count > Named) names = L["BulkMore", names, members.Count - Named];
+        if (!await Msg.Confirm($"{L[$"Bulk{action}Text"]} {L["BulkMembers", names]}", L["BulkTitle", L[action], members.Count],
+                danger ? SmgMsgVariant.Danger : SmgMsgVariant.Info, L[action], dangerConfirm: danger)) return;
+
         await ApplyAsync(async () =>
         {
-            foreach (var member in waiting)
+            foreach (var member in members)
             {
-                try { await Controller.UpdateMemberAsync(Network.Id, member.Id, new MemberChanges { IsAuthorized = true }); }
+                try { await change(member); }
                 // Removed or banned by someone else while the question was open.
                 catch (ControllerException ex) when (ex.Error is ControllerError.NotFound or ControllerError.Banned) { }
+                _selected.Remove(member.Id);
             }
-        }, L["Saved"]);
+        }, L["BulkDone", L[action], members.Count]);
     }
 
     private string TagText(MemberTag tag) =>

@@ -23,11 +23,11 @@
         <SmgIcon Name="chevron-down" Size="16" Class="smg-select__chevron" />
     </button>
 
-    @* ── Popup (transparent backdrop closes on outside-click — no JS interop) ── *@
+    @* ── Popup (transparent backdrop closes on outside-click; js/select.js places the panel) ── *@
     @if (_open)
     {
         <div class="smg-select__backdrop" @onclick="Close"></div>
-        <div class="smg-select__panel @(AutoWidth ? "smg-select__panel--auto" : "") @(AutoWidth && MenuAlign == "end" ? "smg-select__panel--end" : "")" role="listbox">
+        <smg-select-panel class="smg-select__panel @(AutoWidth ? "smg-select__panel--auto" : "") @(AutoWidth && MenuAlign == "end" ? "smg-select__panel--end" : "")" role="listbox">
 
             @if (ShowSearch)
             {
@@ -89,7 +89,7 @@
                     }
                 }
             </div>
-        </div>
+        </smg-select-panel>
     }
 </div>
 

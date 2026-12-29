@@ -28,9 +28,9 @@
             }
 
             <div class="smg-grid__toolbar-actions">
-                @if (SelectedItems.Count > 0)
+                @if (Selection.Count > 0)
                 {
-                    <span class="smg-grid__selected">@SmgTexts.Selected(SelectedItems.Count)</span>
+                    <span class="smg-grid__selected">@SmgTexts.Selected(Selection.Count)</span>
                     @BulkActionsTemplate
                 }
                 @ToolbarTemplate
@@ -118,7 +118,7 @@
                                             <input type="checkbox"
                                                    class="smg-checkbox"
                                                    aria-label="@SmgTexts.SelectRow"
-                                                   checked="@SelectedItems.Contains(item)"
+                                                   checked="@IsSelected(item)"
                                                    @onchange="() => ToggleItemSelection(item)" />
                                         </div>
                                     }
@@ -171,9 +171,16 @@
                                 .Where(c => c.Visible && c.Id != SelectColumnId && string.IsNullOrEmpty(c.Title) && c.Template != null)
                                 .ToList();
                         }
-                        @if (actionCols.Count > 0)
+                        @if (actionCols.Count > 0 || SelectColumnId is not null)
                         {
                             <div class="smg-grid__card-actions" @onclick:stopPropagation="true">
+                                @if (SelectColumnId is not null)
+                                {
+                                    <label class="smg-grid__card-select">
+                                        <input type="checkbox" class="smg-checkbox" checked="@IsSelected(item)" @onchange="() => ToggleItemSelection(item)" />
+                                        @SmgTexts.Select
+                                    </label>
+                                }
                                 @foreach (var col in actionCols)
                                 {
                                     @col.Template!(item)
@@ -243,17 +250,21 @@
     [Parameter] public Func<TItem, string>? RowClass { get; set; }
 
     // ── Selection ───────────────────────────────────────────────
-    public bool EnableSelection { get; set; }
+    /// <summary>Identifies a row. Needed for selection, which must survive a reload of the items.</summary>
+    [Parameter] public Func<TItem, string>? ItemKey { get; set; }
+    /// <summary>Keys of the selected rows, also those on other pages. The page that passes it in may change it.</summary>
+    [Parameter] public HashSet<string> Selection { get; set; } = [];
     public string? SelectColumnId { get; set; }
-    public HashSet<TItem> SelectedItems { get; set; } = new();
-    private bool IsAllSelected => Items is not null && Items.Any() && Items.All(i => SelectedItems.Contains(i));
+    private bool IsAllSelected => Items is not null && Items.Any() && Items.All(IsSelected);
+    private bool IsSelected(TItem item) => Selection.Contains(KeyOf(item));
+    private string KeyOf(TItem item) => (ItemKey ?? throw new InvalidOperationException("SmgGridSelectColumn needs ItemKey."))(item);
 
     // ── Events ──────────────────────────────────────────────────
     [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
     [Parameter] public EventCallback<SmgPageChangedEventArgs> OnPageChanged { get; set; }
     [Parameter] public EventCallback<SmgSortChangedEventArgs> OnSortChanged { get; set; }
     [Parameter] public EventCallback<SmgSearchChangedEventArgs> OnSearchChanged { get; set; }
-    [Parameter] public EventCallback<HashSet<TItem>> OnSelectionChanged { get; set; }
+    [Parameter] public EventCallback OnSelectionChanged { get; set; }
 
     public List<string> GetFilterableFields() => _columns
         .Where(c => c.Filterable && !string.IsNullOrEmpty(c.Field))
@@ -399,18 +410,17 @@
     private async Task ToggleSelectAll(ChangeEventArgs e)
     {
         if (Items is null) return;
-        if ((bool)(e.Value ?? false)) foreach (var i in Items) SelectedItems.Add(i);
-        else SelectedItems.Clear();
-        await OnSelectionChanged.InvokeAsync(SelectedItems);
+        if (e.Value is true) Selection.UnionWith(Items.Select(KeyOf));
+        else Selection.ExceptWith(Items.Select(KeyOf));
+        await OnSelectionChanged.InvokeAsync();
     }
 
     private async Task ToggleItemSelection(TItem item)
     {
-        if (!SelectedItems.Remove(item)) SelectedItems.Add(item);
-        await OnSelectionChanged.InvokeAsync(SelectedItems);
+        var key = KeyOf(item);
+        if (!Selection.Remove(key)) Selection.Add(key);
+        await OnSelectionChanged.InvokeAsync();
     }
-
-    public void ClearSelection() { SelectedItems.Clear(); StateHasChanged(); }
 
     public void Dispose() => _debounce?.Dispose();
 }

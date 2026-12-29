@@ -10,7 +10,7 @@ services:
       - ./data:/data
 
   web:
-    image: smgteknik/zerosrv:2.3.0
+    image: smgteknik/zerosrv:2.4.0
     restart: unless-stopped
     depends_on: [controller]
     ports:

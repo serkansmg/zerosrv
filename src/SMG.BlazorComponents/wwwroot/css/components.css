@@ -73,6 +73,8 @@
 
 /* ── Custom Checkbox ────────────────────────────────────── */
 .smg-checkbox {
+  display: block;
+  margin: 0 auto;
   appearance: none;
   -webkit-appearance: none;
   width: 16px;
@@ -155,14 +157,16 @@
 @media (min-width: 640px) { .smg-grid__toolbar { flex-direction: row; align-items: center; justify-content: space-between; } }
 
 .smg-grid__search { position: relative; width: 100%; }
-@media (min-width: 640px) { .smg-grid__search { max-width: 20rem; } }
+@media (min-width: 640px) { .smg-grid__search { flex: 0 1 20rem; } }
 .smg-grid__search-icon { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); display: flex; align-items: center; color: var(--vx-text-3); pointer-events: none; }
 .smg-grid__search-input { width: 100%; background: var(--vx-surface-2); border: 1px solid var(--vx-border); border-radius: 12px; color: var(--vx-text); font-family: inherit; font-size: 0.875rem; padding: 8px 14px 8px 36px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
 .smg-grid__search-input::placeholder { color: var(--vx-text-3); }
 .smg-grid__search-input:focus { border-color: var(--vx-primary); box-shadow: var(--vx-focus-ring); }
 
 .smg-grid__toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.smg-grid__selected { font-size: 0.75rem; font-weight: 600; color: var(--vx-text-2); }
+/* The search box gives way, so that the rows do not move when the first one is ticked. */
+@media (min-width: 640px) { .smg-grid__toolbar-actions { flex-shrink: 0; justify-content: flex-end; max-width: calc(100% - 8.5rem); } }
+.smg-grid__selected { white-space: nowrap;  font-size: 0.75rem; font-weight: 600; color: var(--vx-text-2); }
 
 .smg-grid__loading { display: flex; align-items: center; justify-content: center; padding: 64px 0; }
 .smg-grid__empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px; text-align: center; }
@@ -182,6 +186,10 @@
 .smg-grid__card-label { font-size: 0.75rem; color: var(--vx-text-3); flex-shrink: 0; }
 .smg-grid__card-value { font-size: 0.875rem; color: var(--vx-text); font-weight: 500; text-align: right; max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .smg-grid__card-actions { display: flex; justify-content: flex-end; align-items: center; gap: 2px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--vx-border); }
+
+.smg-grid__card-select { display: flex; align-items: center; gap: 8px; margin-right: auto; min-height: 32px; font-size: 0.8125rem; color: var(--vx-text-2); cursor: pointer; }
+
+.smg-grid__card-select .smg-checkbox { margin: 0; }
 
 .smg-grid__footer { padding: 12px 16px; border-top: 1px solid var(--vx-border); background: var(--vx-surface-2); }
 

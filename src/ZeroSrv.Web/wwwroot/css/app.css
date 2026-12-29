@@ -166,6 +166,7 @@ a.smg-btn { text-decoration: none; }
 .smg-grid__table-wrap tbody tr:hover td:has(> .zs-actions) { background: var(--vx-surface-2); }
 .zs-actions .smg-btn { padding-inline: 7px; }
 /* Sürüm sütunu dar pencerede gizlenir; yoksa sabit düğmeler erişim anahtarını örter. */
-@media (max-width: 1240px) { .smg-grid__table-wrap:has(.zs-member) :is(th, td):nth-child(5):not([colspan]) { display: none; } }
+@media (max-width: 1240px) { .smg-grid__table-wrap:has(.zs-member):not(:has(.smg-checkbox)) :is(th, td):nth-child(5), .smg-grid__table-wrap:has(.zs-member):has(.smg-checkbox) :is(th, td):nth-child(6) { display: none; } }
+@media (max-width: 1120px) { .smg-grid__table-wrap:has(.zs-member):has(.smg-checkbox) :is(th, td):nth-child(5) { display: none; } }
 .zs-push { margin-right: auto; }
 @media (max-width: 480px) { .smg-btn.zs-push { display: none; } }

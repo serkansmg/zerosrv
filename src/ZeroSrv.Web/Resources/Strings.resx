@@ -235,7 +235,19 @@
   <data name="RuleTooManyDefinitions" xml:space="preserve"><value>too many tags or capabilities (limit 128)</value></data>
   <data name="MembersWaiting" xml:space="preserve"><value>{0} members are waiting for approval</value></data>
   <data name="ApproveAll" xml:space="preserve"><value>Approve all</value></data>
-  <data name="ApproveAllText" xml:space="preserve"><value>These members get access: {0}</value></data>
+  <data name="Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Revoke" xml:space="preserve"><value>Revoke access</value></data>
+  <data name="SelectAllMembers" xml:space="preserve"><value>Select all ({0:N0})</value></data>
+  <data name="ClearSelection" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="BulkTitle" xml:space="preserve"><value>{0}: {1:N0} devices</value></data>
+  <data name="BulkDone" xml:space="preserve"><value>{0}: done for {1:N0} devices</value></data>
+  <data name="BulkMembers" xml:space="preserve"><value>Devices: {0}</value></data>
+  <data name="BulkMore" xml:space="preserve"><value>{0} and {1:N0} more</value></data>
+  <data name="BulkApproveText" xml:space="preserve"><value>These devices get access to the network.</value></data>
+  <data name="BulkRevokeText" xml:space="preserve"><value>These devices cannot use the network until you approve them again.</value></data>
+  <data name="BulkBanText" xml:space="preserve"><value>These devices lose access, leave the list and no longer wait for approval. You can lift the ban later.</value></data>
+  <data name="BulkUnbanText" xml:space="preserve"><value>These devices go back to waiting for approval.</value></data>
+  <data name="BulkRemoveText" xml:space="preserve"><value>The names and IP addresses of these devices are deleted. Devices that are still joined show up again and wait for approval.</value></data>
   <data name="Tag" xml:space="preserve"><value>Tag: {0}</value></data>
   <data name="TagInvalid" xml:space="preserve"><value>Not a valid value for this tag</value></data>
   <data name="TagNumberHint" xml:space="preserve"><value>A number. Empty: the default from the rules.</value></data>

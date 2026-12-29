@@ -10,6 +10,7 @@ Source code and issues: [github.com/serkansmg/zerosrv](https://github.com/serkan
 - Export and import of a single network's settings and rules
 - Three roles, per-network access and two-step sign-in (TOTP)
 - Ban devices you do not know
+- Approve, ban or remove many devices at once
 - English and Turkish, light and dark, works on phones
 - Moves networks, members and names over from ztncui
 
@@ -19,8 +20,9 @@ Platforms: `linux/amd64`, `linux/arm64`
 
 | Tag | |
 |---|---|
-| `2.3.0` | The current version. Use this one. Grow a network's IP range in place, up to 65,534 devices; mistyped ranges are caught before saving. |
-| `2.2.1` | The previous version. The same setup and data. |
+| `2.4.0` | The current version. Use this one. Select several devices to approve, block, ban or remove them together. |
+| `2.3.0` | The previous version. The same setup and data. |
+| `2.2.1` | An earlier version. The same setup and data. |
 | `2.2.0` | The same features. On a new Linux server the controller could crash once on its first start. |
 | `2.1.0`, `2.0.0` | Earlier versions, with Docker volumes. See "Updating". |
 | `latest`, `1.0.0` | The old version. **Do not replace it with 2.x in place:** the setup and the data are different. |
@@ -59,7 +61,7 @@ services:
       - ./data:/data
 
   web:
-    image: smgteknik/zerosrv:2.3.0
+    image: smgteknik/zerosrv:2.4.0
     restart: unless-stopped
     depends_on: [controller]
     ports:
@@ -78,7 +80,7 @@ services:
 ```dockerfile
 # The ZeroTier controller. ZeroTier is installed inside this image, from its own repository.
 FROM debian:trixie-slim
-COPY --from=smgteknik/zerosrv:2.3.0 /controller /usr/local/bin
+COPY --from=smgteknik/zerosrv:2.4.0 /controller /usr/local/bin
 RUN install-zerotier 1.16.2
 HEALTHCHECK CMD ["controller-health"]
 CMD ["controller"]

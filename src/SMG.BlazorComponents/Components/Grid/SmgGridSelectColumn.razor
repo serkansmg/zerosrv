@@ -12,7 +12,6 @@
     protected override void OnInitialized()
     {
         if (ParentGrid is null) return;
-        ParentGrid.EnableSelection = true;
         ParentGrid.SelectColumnId = _id;
         ParentGrid.AddColumn(new SmgGridColumnDefinition<TItem>
         {

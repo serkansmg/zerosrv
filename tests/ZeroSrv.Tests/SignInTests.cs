@@ -59,6 +59,17 @@ public sealed class SignInTests : IDisposable
     }
 
     [Fact]
+    public async Task Pages_load_the_script_that_places_open_lists()
+    {
+        await PanelFactory.SetUpAsync(_panel.Browser());
+
+        var page = await _panel.Browser().GetStringAsync("/login");
+        var script = System.Text.RegularExpressions.Regex.Match(page, "src=\"(_content/SMG\\.BlazorComponents/js/select[^\"]*)\"").Groups[1].Value;
+
+        Assert.Contains("smg-select-panel", await _panel.Browser().GetStringAsync("/" + script));
+    }
+
+    [Fact]
     public async Task The_live_connection_requires_sign_in()
     {
         await PanelFactory.SetUpAsync(_panel.Browser());
