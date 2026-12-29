@@ -61,7 +61,7 @@
   <data name="Edit" xml:space="preserve"><value>Düzenle</value></data>
   <data name="Remove" xml:space="preserve"><value>Kaldır</value></data>
   <data name="Change" xml:space="preserve"><value>Değiştir</value></data>
-  <data name="SearchMembers" xml:space="preserve"><value>Ad, ID veya IP ara</value></data>
+  <data name="SearchMembers" xml:space="preserve"><value>Ad, ID, IP veya durum ara</value></data>
   <data name="Member" xml:space="preserve"><value>Üye</value></data>
   <data name="Status" xml:space="preserve"><value>Durum</value></data>
   <data name="WaitingApproval" xml:space="preserve"><value>Onay bekliyor</value></data>
@@ -270,6 +270,9 @@
   <data name="RestoreBusy" xml:space="preserve"><value>Zaten bir geri yükleme sürüyor</value></data>
   <data name="RelayedHint" xml:space="preserve"><value>Aktarma sunucusu üzerinden ulaşılıyor. Kapatılan bir cihaz yaklaşık 9 dakika daha böyle görünebilir.</value></data>
   <data name="RestoreFailed" xml:space="preserve"><value>Yedek geri yüklenemedi, hiçbir şey değişmedi. Diskte yer açıp yeniden dene.</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="RefreshHint" xml:space="preserve"><value>Liste {0} saniyede bir kendiliğinden de yenilenir</value></data>
+  <data name="UpdatedAt" xml:space="preserve"><value>Güncellendi: {0}</value></data>
   <data name="AddMember" xml:space="preserve"><value>Üye ekle</value></data>
   <data name="AddMemberHint" xml:space="preserve"><value>Cihaz ağa katıldığında onay beklemez.</value></data>
   <data name="DeviceId" xml:space="preserve"><value>Cihaz ID</value></data>

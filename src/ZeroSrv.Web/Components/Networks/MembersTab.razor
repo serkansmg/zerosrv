@@ -4,7 +4,7 @@
 @inject RuleService Rules
 @inject BanService Bans
 
-<Every Seconds="10" Do="RefreshAsync" />
+<Every Seconds="RefreshSeconds" Do="RefreshAsync" />
 @if (_error is { } error)
 {
     <SmgAlert Variant="danger" Title="@L["MembersLoadFailed"]">@L[$"Error{error}"]</SmgAlert>
@@ -52,6 +52,11 @@
         }
     </BulkActionsTemplate>
     <ToolbarTemplate>
+        @if (_selected.Count == 0)
+        {
+            <SmgButton Variant="ghost" Size="sm" Icon="refresh-cw" Disabled="_busy || _refreshing" OnClick="RefreshNowAsync"
+                       title="@L["RefreshHint", RefreshSeconds]">@L["Refresh"]</SmgButton>
+        }
         @if (BannedCount > 0 && _selected.Count == 0)
         {
             <SmgButton Variant="@(ShowBanned ? "primary" : "ghost")" Size="sm" Icon="ban" aria-pressed="@(ShowBanned ? "true" : "false")"
@@ -70,28 +75,28 @@
         <SmgGridColumn TItem="Member" Field="Name" Title="@L["Member"]" Sortable>
             <Template Context="m">
                 <span class="zs-member">
-                    <span class="zs-name">@(m.Name.Length > 0 ? m.Name : L["Unnamed"])</span>
+                    <span class="zs-name">@ShownName(m)</span>
                     <code>@m.Id</code>
                 </span>
             </Template>
         </SmgGridColumn>
-        <SmgGridColumn TItem="Member" Field="Connection" Title="@L["Status"]">
+        <SmgGridColumn TItem="Member" Field="Connection" Title="@L["Status"]" Sortable>
             <Template Context="m">
                 @if (m.IsBanned)
                 {
-                    <SmgBadge Variant="danger" Icon="ban">@L["Banned"]</SmgBadge>
+                    <SmgBadge Variant="danger" Icon="ban">@StatusText(m)</SmgBadge>
                 }
                 else if (!m.IsAuthorized)
                 {
-                    <SmgBadge Variant="warning" Dot>@L["WaitingApproval"]</SmgBadge>
+                    <SmgBadge Variant="warning" Dot>@StatusText(m)</SmgBadge>
                 }
                 else
                 {
-                    <span title="@(m.Connection == MemberConnection.Relayed ? L["RelayedHint"].Value : null)"><SmgBadge Variant="@(m.Connection == MemberConnection.Offline ? "neutral" : "success")" Dot>@L[$"Connection{m.Connection}"]</SmgBadge></span>
+                    <span title="@(m.Connection == MemberConnection.Relayed ? L["RelayedHint"].Value : null)"><SmgBadge Variant="@(m.Connection == MemberConnection.Offline ? "neutral" : "success")" Dot>@StatusText(m)</SmgBadge></span>
                 }
             </Template>
         </SmgGridColumn>
-        <SmgGridColumn TItem="Member" Field="IpAddresses" Title="@L["IpAddresses"]">
+        <SmgGridColumn TItem="Member" Field="IpAddresses" Title="@L["IpAddresses"]" Sortable>
             <Template Context="m">
                 <span class="zs-ips">
                     @foreach (var ip in m.IpAddresses)
@@ -106,10 +111,10 @@
                 </span>
             </Template>
         </SmgGridColumn>
-        <SmgGridColumn TItem="Member" Field="PhysicalAddress" Title="@L["PhysicalAddress"]">
+        <SmgGridColumn TItem="Member" Field="PhysicalAddress" Title="@L["PhysicalAddress"]" Sortable>
             <Template Context="m"><code>@(m.PhysicalAddress ?? "–")</code></Template>
         </SmgGridColumn>
-        <SmgGridColumn TItem="Member" Field="Version" Title="@L["Version"]">
+        <SmgGridColumn TItem="Member" Field="Version" Title="@L["Version"]" Sortable>
             <Template Context="m"><span class="zs-num">@(m.Version ?? "–")</span></Template>
         </SmgGridColumn>
         <SmgGridColumn TItem="Member" Field="IsAuthorized" Title="@L["Access"]" Sortable>
@@ -143,6 +148,7 @@
             {
                 <span><i class="zs-dot is-waiting"></i>@L["MembersPending", pending]</span>
             }
+            <span class="zs-updated" title="@L["RefreshHint", RefreshSeconds]">@L["UpdatedAt", _updatedAt.ToString("T")]</span>
         </div>
     </FooterTemplate>
     <EmptyTemplate>
@@ -215,9 +221,12 @@
 </SmgModal>
 
 @code {
+    private const int RefreshSeconds = 10;
+
     private IReadOnlyList<Member>? _members;
     private ControllerError? _error;
-    private bool _busy;
+    private bool _busy, _refreshing;
+    private DateTime _updatedAt;
 
     private string _search = "";
     private SmgSortChangedEventArgs _sort = new() { Field = "Name", Direction = SmgSortDirection.Ascending };
@@ -244,12 +253,19 @@
 
     private Task RefreshAsync() => _busy ? Task.CompletedTask : LoadAsync();
 
+    private async Task RefreshNowAsync()
+    {
+        _refreshing = true;
+        try { await RefreshAsync(); }
+        finally { _refreshing = false; }
+    }
+
     private async Task LoadAsync()
     {
         try
         {
             _members = await Controller.GetMembersAsync(Network.Id);
-            _error = null;
+            (_error, _updatedAt) = (null, DateTime.Now);
             _showBanned = ShowBanned;
             // Also drops devices that someone else removed, banned or let back in.
             _selected.IntersectWith(_members.Where(m => m.IsBanned == ShowBanned).Select(m => m.Id));
@@ -269,21 +285,31 @@
         get
         {
             var matches = (_members ?? []).Where(m => m.IsBanned == ShowBanned).Where(m =>
-                m.Name.Contains(_search, StringComparison.CurrentCultureIgnoreCase)
-                || m.Id.Contains(_search, StringComparison.OrdinalIgnoreCase)
-                || m.IpAddresses.Any(ip => ip.Contains(_search, StringComparison.Ordinal)));
+                SearchText.Matches(_search, [ShownName(m), m.Id, StatusText(m), m.PhysicalAddress, m.Version, .. m.IpAddresses]));
+            var named = matches.OrderBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(m => m.Id);
+            var sorted = named.SortBy(SortKey, _sort.Direction);
             // Members waiting for approval need a decision, so they stay on top when sorting by name.
-            var sorted = _sort.Field == nameof(Member.IsAuthorized)
-                ? matches.OrderBy(m => m.IsAuthorized).ThenBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase)
-                : matches.OrderBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(m => m.Id);
-            var ordered = _sort.Direction == SmgSortDirection.Descending ? sorted.Reverse() : sorted;
-            return _sort.Field == nameof(Member.Name) ? [.. ordered.OrderBy(m => m.IsAuthorized)] : [.. ordered];
+            return _sort.Field == nameof(Member.Name) ? [.. sorted.OrderBy(m => m.IsAuthorized)] : [.. sorted];
         }
     }
+
+    private IComparable? SortKey(Member m) => _sort.Field switch
+    {
+        nameof(Member.Connection) => m.IsAuthorized ? m.Connection switch { MemberConnection.Direct => 1, MemberConnection.Relayed => 2, _ => 3 } : 0,
+        nameof(Member.IpAddresses) => ListSort.Address(m.IpAddresses.FirstOrDefault()),
+        nameof(Member.PhysicalAddress) => ListSort.Address(m.PhysicalAddress),
+        nameof(Member.Version) => Version.TryParse(m.Version, out var version) ? version : null,
+        nameof(Member.IsAuthorized) => m.IsAuthorized,
+        _ => m.Name
+    };
 
     private IEnumerable<Member> PageItems => Filtered.Page(_page, _pageSize);
 
     private List<Member> Selected => [.. (_members ?? []).Where(m => _selected.Contains(m.Id))];
+
+    private string ShownName(Member m) => m.Name.Length > 0 ? m.Name : L["Unnamed"];
+
+    private string StatusText(Member m) => L[m.IsBanned ? "Banned" : m.IsAuthorized ? $"Connection{m.Connection}" : "WaitingApproval"];
 
     private static string DisplayName(Member m) => m.Name.Length > 0 ? m.Name : m.Id;
 

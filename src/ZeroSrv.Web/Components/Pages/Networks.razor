@@ -41,14 +41,14 @@ else
              OnPageChanged="e => { _page = e.Page; _pageSize = e.PageSize; }">
         <Columns>
             <SmgGridColumn TItem="NetworkSummary" Field="Name" Title="@L["Name"]" Sortable>
-                <Template Context="n"><a class="zs-name" href="@DetailUrl(n.Id)">@(n.Name.Length > 0 ? n.Name : L["Unnamed"])</a></Template>
+                <Template Context="n"><a class="zs-name" href="@DetailUrl(n.Id)">@ShownName(n)</a></Template>
             </SmgGridColumn>
-            <SmgGridColumn TItem="NetworkSummary" Field="Id" Title="@L["NetworkId"]">
+            <SmgGridColumn TItem="NetworkSummary" Field="Id" Title="@L["NetworkId"]" Sortable>
                 <Template Context="n">
                     <NetworkId Id="@n.Id" />
                 </Template>
             </SmgGridColumn>
-            <SmgGridColumn TItem="NetworkSummary" Field="Subnet" Title="@L["Subnet"]">
+            <SmgGridColumn TItem="NetworkSummary" Field="Subnet" Title="@L["Subnet"]" Sortable>
                 <Template Context="n"><code>@(n.Subnet ?? "–")</code></Template>
             </SmgGridColumn>
             <SmgGridColumn TItem="NetworkSummary" Field="MemberCount" Title="@L["Members"]" Sortable>
@@ -61,7 +61,7 @@ else
                     </span>
                 </Template>
             </SmgGridColumn>
-            <SmgGridColumn TItem="NetworkSummary" Field="IsPrivate" Title="@L["Access"]">
+            <SmgGridColumn TItem="NetworkSummary" Field="IsPrivate" Title="@L["Access"]" Sortable>
                 <Template Context="n">
                     @if (n.IsPrivate)
                     {
@@ -109,15 +109,21 @@ else
         get
         {
             var matches = (_networks ?? []).Where(n =>
-                n.Name.Contains(_search, StringComparison.CurrentCultureIgnoreCase)
-                || n.Id.Contains(_search, StringComparison.OrdinalIgnoreCase)
-                || (n.Subnet?.Contains(_search, StringComparison.Ordinal) ?? false));
-            var sorted = _sort.Field == nameof(NetworkSummary.MemberCount)
-                ? matches.OrderBy(n => n.AuthorizedCount)
-                : matches.OrderBy(n => n.Name, StringComparer.CurrentCultureIgnoreCase);
-            return _sort.Direction == SmgSortDirection.Descending ? [.. sorted.Reverse()] : [.. sorted];
+                SearchText.Matches(_search, ShownName(n), n.Id, n.Subnet, L[n.IsPrivate ? "Private" : "Public"]));
+            return [.. matches.OrderBy(n => n.Name, StringComparer.CurrentCultureIgnoreCase).SortBy(SortKey, _sort.Direction)];
         }
     }
+
+    private IComparable? SortKey(NetworkSummary n) => _sort.Field switch
+    {
+        nameof(NetworkSummary.Id) => n.Id,
+        nameof(NetworkSummary.Subnet) => ListSort.Address(n.Subnet),
+        nameof(NetworkSummary.MemberCount) => n.AuthorizedCount,
+        nameof(NetworkSummary.IsPrivate) => n.IsPrivate,
+        _ => n.Name
+    };
+
+    private string ShownName(NetworkSummary n) => n.Name.Length > 0 ? n.Name : L["Unnamed"];
 
     private IEnumerable<NetworkSummary> PageItems => Filtered.Page(_page, _pageSize);
 

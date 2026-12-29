@@ -16,9 +16,10 @@
     <SmgButton Icon="plus" OnClick="OpenCreate">@L["AddUser"]</SmgButton>
 </header>
 
-<SmgGrid TItem="UserRow" Items="_users" TotalCount="_users?.Count ?? 0" IsLoading="_users is null" ShowToolbar="false" ShowPagination="false">
+<SmgGrid TItem="UserRow" Items="Sorted" TotalCount="_users?.Count ?? 0" IsLoading="_users is null" ShowToolbar="false" ShowPagination="false"
+         InitialSortField="Name" InitialSortDirection="SmgSortDirection.Ascending" OnSortChanged="e => _sort = e">
     <Columns>
-        <SmgGridColumn TItem="UserRow" Field="Name" Title="@L["UserName"]">
+        <SmgGridColumn TItem="UserRow" Field="Name" Title="@L["UserName"]" Sortable>
             <Template Context="u">
                 <span class="zs-name">@u.Name</span>
                 @if (u.TwoFactorEnabled)
@@ -27,7 +28,7 @@
                 }
             </Template>
         </SmgGridColumn>
-        <SmgGridColumn TItem="UserRow" Field="Role" Title="@L["Role"]">
+        <SmgGridColumn TItem="UserRow" Field="Role" Title="@L["Role"]" Sortable>
             <Template Context="u">
                 @if (u.Id == _me)
                 {
@@ -39,7 +40,7 @@
                 }
             </Template>
         </SmgGridColumn>
-        <SmgGridColumn TItem="UserRow" Field="Networks" Title="@L["Networks"]">
+        <SmgGridColumn TItem="UserRow" Field="Networks" Title="@L["Networks"]" Sortable>
             <Template Context="u">
                 @if (u.Role == UserRole.Admin)
                 {
@@ -51,10 +52,10 @@
                 }
             </Template>
         </SmgGridColumn>
-        <SmgGridColumn TItem="UserRow" Field="LastSignInAt" Title="@L["LastSignIn"]">
+        <SmgGridColumn TItem="UserRow" Field="LastSignInAt" Title="@L["LastSignIn"]" Sortable>
             <Template Context="u"><span class="zs-num">@(u.LastSignInAt?.ToLocalTime().ToString("g") ?? L["Never"])</span></Template>
         </SmgGridColumn>
-        <SmgGridColumn TItem="UserRow" Field="IsActive" Title="@L["Active"]">
+        <SmgGridColumn TItem="UserRow" Field="IsActive" Title="@L["Active"]" Sortable>
             <Template Context="u">
                 <SmgSwitch On="u.IsActive" Disabled="u.Id == _me" Label="@L["ActiveUser", u.Name]" OnChanged="on => ApplyAsync(Service.SetActiveAsync(u.Id, on))" />
             </Template>
@@ -135,6 +136,7 @@
 
 @code {
     private IReadOnlyList<UserRow>? _users;
+    private SmgSortChangedEventArgs _sort = new() { Field = "Name", Direction = SmgSortDirection.Ascending };
     private string? _me;
     private bool _editing, _mustChange;
     private UserRow? _resetting, _limiting;
@@ -147,6 +149,16 @@
 
     private IEnumerable<(UserRole, string)> RoleOptions =>
         Enum.GetValues<UserRole>().Reverse().Select(r => (r, L[$"Role{r}"].Value));
+
+    private IEnumerable<UserRow>? Sorted => _users?.OrderBy(u => u.Name, StringComparer.CurrentCultureIgnoreCase).SortBy(u => _sort.Field switch
+    {
+        nameof(UserRow.Role) => u.Role,
+        // Without a limit, or as an administrator, a user has all networks.
+        nameof(UserRow.Networks) => u.Role == UserRole.Admin ? int.MaxValue : u.Networks?.Count ?? int.MaxValue,
+        nameof(UserRow.LastSignInAt) => u.LastSignInAt,
+        nameof(UserRow.IsActive) => u.IsActive,
+        _ => u.Name
+    }, _sort.Direction);
 
     protected override async Task OnInitializedAsync()
     {

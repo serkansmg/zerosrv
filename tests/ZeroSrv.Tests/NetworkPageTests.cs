@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SMG.BlazorComponents;
 using ZeroSrv.Controller;
+using ZeroSrv.Web.Components;
 using ZeroSrv.Web.Components.Pages;
 using ZeroSrv.Controller.Rules;
 using ZeroSrv.Web.Data;
@@ -61,7 +62,7 @@ public class NetworkPageTests : BunitContext
         var pending = members.Count(m => !m.IsAuthorized);
         var page = Open();
         Assert.Equal([$"{members.Count} cihaz", $"{online} çevrimiçi", $"{members.Count - online - pending} çevrimdışı", $"{pending} onay bekliyor"],
-            page.FindAll(".zs-counts > span").Select(s => s.TextContent.Trim()));
+            page.FindAll(".zs-counts > span:not(.zs-updated)").Select(s => s.TextContent.Trim()));
 
         // 26 members: one is left on the second page, and removing it must show the first page.
         page.FindAll(".smg-pg-btn").Single(b => b.TextContent.Trim() == "2").Click();
@@ -81,7 +82,7 @@ public class NetworkPageTests : BunitContext
         await page.InvokeAsync(() => Services.GetRequiredService<SmgMsgService>().Resolve(true));
 
         page.WaitForAssertion(() => Assert.DoesNotContain(device, page.Find("tbody").TextContent));
-        Assert.Equal(["25 cihaz", "1 onay bekliyor"], new[] { 0, 3 }.Select(i => page.FindAll(".zs-counts > span")[i].TextContent.Trim()));
+        Assert.Equal(["25 cihaz", "1 onay bekliyor"], new[] { 0, 3 }.Select(i => page.FindAll(".zs-counts > span:not(.zs-updated)")[i].TextContent.Trim()));
 
         page.FindAll(".smg-grid__toolbar button").Single(b => b.TextContent.Contains("Engelliler (1)")).Click();
         var row = Assert.Single(page.FindAll("tbody tr"));
@@ -148,6 +149,7 @@ public class NetworkPageTests : BunitContext
     {
         var page = Open(tab: 1);
         Button(page, "Değiştir").Click();
+        page.WaitForElement(".smg-modal input");
         Assert.Empty(page.FindAll(".smg-modal .smg-alert"));
 
         page.FindAll(".zs-presets button")[3].Click();
@@ -164,14 +166,17 @@ public class NetworkPageTests : BunitContext
     {
         var page = Open(tab: 1);
         Button(page, "Değiştir").Click();
+        page.WaitForElement(".smg-modal input");
         string Range() => page.Find(".smg-modal input").GetAttribute("value")!;
-        void Size(string prefix) => page.FindAll(".zs-sizes button").Single(b => b.TextContent.Contains(prefix)).Click();
+        void Size(string prefix, string expected)
+        {
+            page.FindAll(".zs-sizes button").Single(b => b.TextContent.Contains(prefix)).Click();
+            page.WaitForAssertion(() => Assert.Equal(expected, Range()));
+        }
 
-        Size("/16");
-        Assert.Equal("10.147.0.0/16", Range());
-        Size("/24");
-        Assert.Equal("10.147.17.0/24", Range());
-        Size("/20");
+        Size("/16", "10.147.0.0/16");
+        Size("/24", "10.147.17.0/24");
+        Size("/20", "10.147.16.0/20");
         Assert.Empty(page.FindAll(".smg-modal .smg-alert"));
         SaveDialog(page);
 
@@ -185,11 +190,12 @@ public class NetworkPageTests : BunitContext
     {
         var page = Open(tab: 1);
         Button(page, "Değiştir").Click();
+        page.WaitForElement(".smg-modal input");
         page.Find(".smg-modal input").Change("10.147.17.0/21");
-        Assert.Contains("Bunu mu demek istedin: 10.147.16.0/21", page.Find(".zs-suggestion").TextContent);
+        Assert.Contains("Bunu mu demek istedin: 10.147.16.0/21", page.WaitForElement(".zs-suggestion").TextContent);
 
         page.Find(".zs-suggestion button").Click();
-        Assert.Empty(page.FindAll(".zs-suggestion"));
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".zs-suggestion")));
         SaveDialog(page);
 
         Assert.Equal("10.147.16.0/21", (await _controller.GetNetworkAsync(Office)).Subnet?.Target);
@@ -202,8 +208,9 @@ public class NetworkPageTests : BunitContext
     {
         var page = Open(tab: 1);
         Button(page, "Değiştir").Click();
+        page.WaitForElement(".smg-modal input");
         page.Find(".smg-modal input").Change("110.233.224.0/21");
-        Assert.Contains("Özel ağ aralığı değil", page.Find(".smg-modal").TextContent);
+        page.WaitForAssertion(() => Assert.Contains("Özel ağ aralığı değil", page.Find(".smg-modal").TextContent));
         SaveDialog(page);
         Assert.Equal("10.147.17.0/24", (await _controller.GetNetworkAsync(Office)).Subnet?.Target);
 
@@ -335,6 +342,62 @@ public class NetworkPageTests : BunitContext
         await page.InvokeAsync(() => Services.GetRequiredService<SmgMsgService>().Resolve(true));
         page.WaitForAssertion(() => Assert.Empty(page.FindAll(".zs-waiting")));
         Assert.DoesNotContain(await _controller.GetMembersAsync(Office), m => !m.IsAuthorized);
+    }
+
+    [Theory]
+    [InlineData("Adsız", 2)]
+    [InlineData("ADSIZ", 2)]
+    [InlineData("adsiz", 2)]
+    [InlineData("onay bek", 2)]
+    [InlineData("203.0.113.16", 1)]
+    [InlineData("10.147.17.16", 1)]
+    [InlineData("003F1C0000", 1)]
+    [InlineData("olmayan", 0)]
+    public void Search_finds_whatever_the_list_shows(string term, int expected)
+    {
+        var page = Open();
+        page.Find(".smg-grid__search-input").Input(term);
+        page.WaitForAssertion(() => Assert.Equal(expected, page.FindAll("tbody tr").Count));
+    }
+
+    [Fact]
+    public async Task Every_column_sorts_in_both_directions()
+    {
+        var members = await _controller.GetMembersAsync(Office);
+        var page = Open();
+        string[] Cells(int column) => [.. page.FindAll("tbody tr").Select(r => r.Children[column].TextContent.Trim())];
+        void Sort(string title) => page.FindAll(".smg-sort-btn").Single(b => b.TextContent.Trim() == title).Click();
+
+        // All but the check boxes and the row buttons.
+        Assert.Equal(6, page.FindAll(".smg-sort-btn").Count);
+
+        Sort("IP adresleri");
+        Assert.Equal(["10.147.17.3", "10.147.17.4", "10.147.17.5"], Cells(3)[..3]);
+        Sort("IP adresleri");
+        Assert.Equal(ListSort.Address(Cells(3)[0]), members.Select(m => ListSort.Address(m.IpAddresses.FirstOrDefault())).Max());
+
+        Sort("Durum");
+        Assert.Equal(["Onay bekliyor", "Onay bekliyor", "Çevrimiçi"], Cells(2)[..3]);
+        Sort("Durum");
+        Assert.Equal("Çevrimdışı", Cells(2)[0]);
+
+        Sort("Sürüm");
+        Assert.Equal("1.14.2", Cells(5)[0]);
+        Sort("Sürüm");
+        Assert.Equal("1.16.2", Cells(5)[0]);
+    }
+
+    [Fact]
+    public async Task Refresh_shows_a_new_device_and_keeps_the_search()
+    {
+        var page = Open();
+        page.Find(".smg-grid__search-input").Input("yeni cihaz");
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll("tbody tr .zs-name")));
+
+        await _controller.AddMemberAsync(Office, "a1a1a1a1a1", new MemberChanges { Name = "Yeni cihaz", IsAuthorized = false });
+        page.FindAll("button").Single(b => b.TextContent.Trim() == "Yenile").Click();
+
+        page.WaitForAssertion(() => Assert.Equal("Yeni cihaz", page.Find("tbody tr .zs-name").TextContent));
     }
 
     [Fact]

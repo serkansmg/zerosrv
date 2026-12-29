@@ -155,6 +155,7 @@ a.smg-btn { text-decoration: none; }
 .zs-dot.is-waiting { background: var(--vx-warning); }
 .zs-counts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .8125rem; color: var(--vx-text-2); font-variant-numeric: tabular-nums; }
 .zs-counts > span { display: inline-flex; align-items: center; gap: 6px; }
+.zs-counts > .zs-updated { margin-left: auto; }
 .zs-qr { width: 200px; margin: 0 auto; padding: 8px; border-radius: var(--vx-radius-md); background: #fff; }
 .zs-qr svg { display: block; width: 100%; height: auto; }
 .zs-account-card details { font-size: .8125rem; color: var(--vx-text-2); }
