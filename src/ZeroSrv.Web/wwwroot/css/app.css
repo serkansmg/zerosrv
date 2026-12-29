@@ -101,12 +101,15 @@ a.zs-name:hover { color: var(--vx-brand-700); }
 .zs-preset:hover { border-color: var(--vx-neutral-300); background: var(--vx-neutral-50); }
 .zs-preset.is-on { border-color: var(--vx-primary); background: var(--vx-brand-50); }
 .zs-preset span { color: var(--vx-text-2); font: 400 .75rem var(--vx-font-sans); }
-.zs-random { display: flex; flex-wrap: wrap; gap: 8px; }
+.zs-preset strong { font-size: .8125rem; font-weight: 500; }
+.zs-sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.zs-suggestion .smg-btn { display: flex; margin-top: 8px; }
 
 @media (max-width: 760px) {
   .zs-form { grid-template-columns: minmax(0, 1fr); }
   .zs-ips, .zs-member { align-items: flex-end; }
   .zs-preset { align-content: start; padding: 9px; }
+  .zs-sizes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .zs-preset code { font-size: .75rem; }
 }
 

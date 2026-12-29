@@ -68,11 +68,12 @@
 
 <SmgModal Open="_dialog == Dialog.Range" OpenChanged="Close" Title="@L["ChangeRange"]">
     <ChildContent>
-        <SubnetPicker @bind-Value="_range" Error="@_error" Taken="Taken" />
-        @if (AffectedMembers > 0)
-        {
-            <SmgAlert Variant="warning">@L["RangeWarning", AffectedMembers]</SmgAlert>
-        }
+        <SubnetPicker @bind-Value="_range" Error="@_error" Taken="Taken">
+            @if (AffectedMembers > 0)
+            {
+                <SmgAlert Variant="warning">@L["RangeWarning", AffectedMembers]</SmgAlert>
+            }
+        </SubnetPicker>
     </ChildContent>
     <Footer>
         <SmgButton Variant="secondary" OnClick="() => Close(false)">@L["Cancel"]</SmgButton>
@@ -150,7 +151,10 @@
     private async Task SaveRangeAsync()
     {
         _error = Ipv4Subnet.TryParse(_range, out var subnet) ? null : L["SubnetInvalid"].Value;
-        if (subnet is not null) await SaveAndCloseAsync(Network.MoveTo(subnet));
+        if (subnet is null) return;
+        if (!subnet.IsPrivate && !await Msg.Confirm(L["RangePublicText"], $"{L["RangePublic"]}: {subnet}",
+                SmgMsgVariant.Warning, L["UseAnyway"], L["Cancel"])) return;
+        await SaveAndCloseAsync(Network.MoveTo(subnet));
     }
 
     private async Task AddPoolAsync()

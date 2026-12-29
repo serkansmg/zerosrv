@@ -52,6 +52,38 @@ public class Ipv4SubnetTests
         Assert.Equal(expected, Parse(b).Overlaps(Parse(a)));
     }
 
+    [Theory]
+    [InlineData("10.233.225.0/21", "10.233.224.0/21")]
+    [InlineData(" 10.0.0.5/24 ", "10.0.0.0/24")]
+    [InlineData("10.233.224.0/21", null)]
+    [InlineData("10.0.0.0/7", null)]
+    [InlineData("10.0.0.5/31", null)]
+    [InlineData("10.0.0.5", null)]
+    [InlineData("10.0.5/24", null)]
+    [InlineData("010.0.0.5/24", null)]
+    [InlineData("fd00::1/24", null)]
+    [InlineData(null, null)]
+    public void Suggests_the_range_that_contains_the_address(string? text, string? expected) =>
+        Assert.Equal(expected, Ipv4Subnet.Suggest(text)?.ToString());
+
+    [Theory]
+    [InlineData("10.0.0.0/8", true)]
+    [InlineData("172.31.0.0/16", true)]
+    [InlineData("172.32.0.0/16", false)]
+    [InlineData("172.0.0.0/8", false)]
+    [InlineData("192.168.191.0/24", true)]
+    [InlineData("192.0.0.0/8", false)]
+    [InlineData("100.64.0.0/10", true)]
+    [InlineData("110.233.224.0/21", false)]
+    public void Knows_private_ranges(string text, bool expected) => Assert.Equal(expected, Parse(text).IsPrivate);
+
+    [Theory]
+    [InlineData("10.233.225.0/24", 21, "10.233.224.0/21")]
+    [InlineData("10.233.225.0/24", 16, "10.233.0.0/16")]
+    [InlineData("10.233.224.0/20", 24, "10.233.224.0/24")]
+    public void Resizes_around_the_same_address(string text, int prefix, string expected) =>
+        Assert.Equal(expected, Parse(text).Resize(prefix).ToString());
+
     private static Ipv4Subnet Parse(string text) =>
         Ipv4Subnet.TryParse(text, out var subnet) ? subnet : throw new ArgumentException(text);
 }

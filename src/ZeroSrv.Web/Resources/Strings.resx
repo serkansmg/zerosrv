@@ -96,6 +96,13 @@
   <data name="ManualRange" xml:space="preserve"><value>Selected range</value></data>
   <data name="RangePreview" xml:space="preserve"><value>{0} – {1}, {2:N0} addresses.</value></data>
   <data name="RangeOverlaps" xml:space="preserve"><value>Overlaps with another network.</value></data>
+  <data name="RangeSize" xml:space="preserve"><value>How many devices?</value></data>
+  <data name="RangeSuggestion" xml:space="preserve"><value>Did you mean {0}?</value></data>
+  <data name="RangeSuggestionText" xml:space="preserve"><value>A /{0} range cannot start at this address. The one that contains it is {1} – {2}.</value></data>
+  <data name="UseRange" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="RangePublic" xml:space="preserve"><value>Not a private range</value></data>
+  <data name="RangePublicText" xml:space="preserve"><value>These addresses belong to others on the internet, so members could not reach those sites. Use a range starting with 10., 172.16–31. or 192.168.</value></data>
+  <data name="UseAnyway" xml:space="preserve"><value>Use anyway</value></data>
   <data name="NetworkRange" xml:space="preserve"><value>Network IP range</value></data>
   <data name="NetworkRangeHint" xml:space="preserve"><value>Members get their addresses from this range.</value></data>
   <data name="NoRange" xml:space="preserve"><value>No IPv4 range</value></data>

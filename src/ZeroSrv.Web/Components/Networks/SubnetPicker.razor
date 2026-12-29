@@ -1,5 +1,43 @@
-@* Easy IPv4 range choice: common ranges, a random free one, or typed by hand. *@
+@* Easy IPv4 range choice: typed by hand, resized, a random free one, or a common range. *@
 <div class="zs-picker">
+    <SmgField Label="@L["ManualRange"]" State="@(Error is null ? "" : "error")" Message="@Error" Hint="@Preview">
+        <SmgInput Value="@Value" ValueChanged="SetAsync" Placeholder="10.147.20.0/24" aria-label="@L["ManualRange"]" />
+    </SmgField>
+
+    @if (Ipv4Subnet.Suggest(Value) is { } suggestion)
+    {
+        <SmgAlert Variant="info" Title="@L["RangeSuggestion", suggestion]" CssClass="zs-suggestion">
+            @L["RangeSuggestionText", suggestion.Prefix, suggestion.FirstHost, suggestion.LastHost]
+            <SmgButton Variant="secondary" Size="sm" OnClick="() => SetAsync(suggestion.ToString())">@L["UseRange", suggestion]</SmgButton>
+        </SmgAlert>
+    }
+    else if (_current is { IsPrivate: false })
+    {
+        <SmgAlert Variant="warning" Title="@L["RangePublic"]">@L["RangePublicText"]</SmgAlert>
+    }
+
+    @ChildContent
+
+    <div>
+        <div class="zs-picker-label">@L["RangeSize"]</div>
+        <div class="zs-sizes" role="group" aria-label="@L["RangeSize"]">
+            @foreach (var prefix in Sizes)
+            {
+                var on = _current?.Prefix == prefix;
+                <button type="button" class="zs-preset @(on ? "is-on" : "")" aria-pressed="@(on ? "true" : "false")"
+                        @onclick="() => ResizeAsync(prefix)">
+                    <strong>@L["DeviceCount", (1 << (32 - prefix)) - 2]</strong>
+                    <span>/@prefix</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    <div>
+        <SmgButton Variant="secondary" Size="sm" Icon="refresh-cw" CssClass="zs-random"
+                   OnClick="() => SetAsync(Ipv4Subnet.Random(Math.Max(_current?.Prefix ?? 24, 9), _taken).ToString())">@L["RandomRange"]</SmgButton>
+    </div>
+
     <div>
         <div class="zs-picker-label">@L["CommonRanges"]</div>
         <div class="zs-presets" role="group" aria-label="@L["CommonRanges"]">
@@ -15,26 +53,10 @@
             }
         </div>
     </div>
-
-    <div>
-        <div class="zs-picker-label">@L["RandomRange"]</div>
-        <div class="zs-random" role="group" aria-label="@L["RandomRange"]">
-            @foreach (var prefix in RandomSizes)
-            {
-                <SmgButton Variant="secondary" Size="sm" Icon="refresh-cw" OnClick="() => SetAsync(Ipv4Subnet.Random(prefix, _taken).ToString())">
-                    @L["DeviceCount", (1 << (32 - prefix)) - 2]
-                </SmgButton>
-            }
-        </div>
-    </div>
-
-    <SmgField Label="@L["ManualRange"]" State="@(Error is null ? "" : "error")" Message="@Error" Hint="@Preview">
-        <SmgInput Value="@Value" ValueChanged="SetAsync" Placeholder="10.147.20.0/24" aria-label="@L["ManualRange"]" />
-    </SmgField>
 </div>
 
 @code {
-    private static readonly int[] RandomSizes = [24, 23, 22, 21];
+    private static readonly int[] Sizes = [24, 23, 22, 21, 20, 19, 18, 16];
     private static readonly List<Ipv4Subnet> Presets = Parse(
     [
         "10.147.17.0/24", "10.147.18.0/24", "10.147.19.0/24", "10.147.20.0/24",
@@ -42,10 +64,18 @@
     ]);
 
     private List<Ipv4Subnet> _taken = [];
+    private Ipv4Subnet? _current;
+
+    // Sizes are applied to the range the user chose, so going up and back down returns to it.
+    private Ipv4Subnet? _chosen;
+    private string? _resized;
 
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public string? Error { get; set; }
+
+    /// <summary>Warnings about the selected range, shown right under it.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Ranges of other networks. A device joined to two overlapping networks cannot route to both.</summary>
     [Parameter] public IEnumerable<string> Taken { get; set; } = [];
@@ -53,13 +83,24 @@
     public static List<Ipv4Subnet> Parse(IEnumerable<string> ranges) =>
         [.. ranges.Select(r => Ipv4Subnet.TryParse(r, out var subnet) ? subnet : null).OfType<Ipv4Subnet>()];
 
-    protected override void OnParametersSet() => _taken = Parse(Taken);
+    protected override void OnParametersSet()
+    {
+        _taken = Parse(Taken);
+        _current = Ipv4Subnet.TryParse(Value, out var subnet) ? subnet : null;
+        if (Value != _resized) (_chosen, _resized) = (_current ?? Ipv4Subnet.Suggest(Value), null);
+    }
+
+    private Task ResizeAsync(int prefix)
+    {
+        _resized = (_chosen?.Resize(prefix) ?? Ipv4Subnet.Random(prefix, _taken)).ToString();
+        return SetAsync(_resized);
+    }
 
     private string Preview
     {
         get
         {
-            if (!Ipv4Subnet.TryParse(Value, out var subnet)) return L["SubnetHint"];
+            if (_current is not { } subnet) return L["SubnetHint"];
             string text = L["RangePreview", subnet.FirstHost, subnet.LastHost, subnet.HostCount];
             return _taken.Any(subnet.Overlaps) ? $"{text} {L["RangeOverlaps"]}" : text;
         }

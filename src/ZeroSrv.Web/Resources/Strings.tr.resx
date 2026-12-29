@@ -96,6 +96,13 @@
   <data name="ManualRange" xml:space="preserve"><value>Seçili aralık</value></data>
   <data name="RangePreview" xml:space="preserve"><value>{0} – {1}, {2:N0} adres.</value></data>
   <data name="RangeOverlaps" xml:space="preserve"><value>Başka bir ağla çakışıyor.</value></data>
+  <data name="RangeSize" xml:space="preserve"><value>Kaç cihaz olacak?</value></data>
+  <data name="RangeSuggestion" xml:space="preserve"><value>Bunu mu demek istedin: {0}</value></data>
+  <data name="RangeSuggestionText" xml:space="preserve"><value>/{0} aralığı bu adresten başlayamaz. Bu adresi içeren aralık: {1} – {2}.</value></data>
+  <data name="UseRange" xml:space="preserve"><value>{0} kullan</value></data>
+  <data name="RangePublic" xml:space="preserve"><value>Özel ağ aralığı değil</value></data>
+  <data name="RangePublicText" xml:space="preserve"><value>Bu adresler internette başkalarına ait; üyeler o sitelere ulaşamaz. 10., 172.16–31. ya da 192.168. ile başlayan bir aralık kullan.</value></data>
+  <data name="UseAnyway" xml:space="preserve"><value>Yine de kullan</value></data>
   <data name="NetworkRange" xml:space="preserve"><value>Ağın IP aralığı</value></data>
   <data name="NetworkRangeHint" xml:space="preserve"><value>Üyeler adreslerini bu aralıktan alır.</value></data>
   <data name="NoRange" xml:space="preserve"><value>IPv4 aralığı yok</value></data>

@@ -1,6 +1,7 @@
 @page "/"
 @inject IZeroTierController Controller
 @inject SmgToastService Toast
+@inject SmgMsgService Msg
 @inject NavigationManager Nav
 
 <Every Seconds="10" Do="LoadAsync" />
@@ -148,6 +149,8 @@ else
         _nameError = name.Length == 0 ? L["NameRequired"].Value : null;
         _subnetError = Ipv4Subnet.TryParse(_subnet, out var subnet) ? null : L["SubnetInvalid"].Value;
         if (_nameError is not null || subnet is null) return;
+        if (!subnet.IsPrivate && !await Msg.Confirm(L["RangePublicText"], $"{L["RangePublic"]}: {subnet}",
+                SmgMsgVariant.Warning, L["UseAnyway"], L["Cancel"])) return;
 
         _saving = true;
         try

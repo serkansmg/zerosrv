@@ -73,12 +73,26 @@ public class NetworksPageTests : BunitContext
         var page = Render<Networks>();
         page.Find(".zs-head .smg-btn").Click();
         page.WaitForElements(".smg-modal input")[0].Change(" Depo ");
-        page.FindAll(".zs-preset")[3].Click();
+        page.FindAll(".zs-presets button")[3].Click();
         page.WaitForElement(".smg-modal__foot .smg-btn--primary").Click();
 
         var created = _controller.Networks[^1];
         Assert.Equal(("Depo", "10.147.20.0/24"), (created.Name, created.Subnet));
         Assert.EndsWith($"/networks/{created.Id}", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public async Task Create_asks_before_using_a_range_that_is_not_private()
+    {
+        var page = Render<Networks>();
+        page.Find(".zs-head .smg-btn").Click();
+        page.WaitForElements(".smg-modal input")[0].Change("Depo");
+        page.FindAll(".smg-modal input")[1].Change("110.1.0.0/24");
+        page.Find(".smg-modal__foot .smg-btn--primary").Click();
+        Assert.Equal(2, _controller.Networks.Count);
+
+        await page.InvokeAsync(() => Services.GetRequiredService<SmgMsgService>().Resolve(true));
+        page.WaitForAssertion(() => Assert.Equal("110.1.0.0/24", _controller.Networks[^1].Subnet));
     }
 
     [Fact]

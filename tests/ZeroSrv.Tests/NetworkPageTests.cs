@@ -150,13 +150,66 @@ public class NetworkPageTests : BunitContext
         Button(page, "Değiştir").Click();
         Assert.Empty(page.FindAll(".smg-modal .smg-alert"));
 
-        page.FindAll(".zs-preset")[3].Click();
+        page.FindAll(".zs-presets button")[3].Click();
         Assert.Contains("24 üyenin", page.WaitForElement(".smg-modal .smg-alert").TextContent);
         SaveDialog(page);
 
         var network = await _controller.GetNetworkAsync(Office);
         Assert.Equal("10.147.20.0/24", network.Subnet?.Target);
         Assert.Equal("10.147.20.254", Assert.Single(network.Pools).End.ToString());
+    }
+
+    [Fact]
+    public async Task Growing_the_range_keeps_member_addresses()
+    {
+        var page = Open(tab: 1);
+        Button(page, "Değiştir").Click();
+        string Range() => page.Find(".smg-modal input").GetAttribute("value")!;
+        void Size(string prefix) => page.FindAll(".zs-sizes button").Single(b => b.TextContent.Contains(prefix)).Click();
+
+        Size("/16");
+        Assert.Equal("10.147.0.0/16", Range());
+        Size("/24");
+        Assert.Equal("10.147.17.0/24", Range());
+        Size("/20");
+        Assert.Empty(page.FindAll(".smg-modal .smg-alert"));
+        SaveDialog(page);
+
+        var network = await _controller.GetNetworkAsync(Office);
+        Assert.Equal("10.147.16.0/20", network.Subnet?.Target);
+        Assert.Equal("10.147.31.254", Assert.Single(network.Pools).End.ToString());
+    }
+
+    [Fact]
+    public async Task A_misaligned_range_is_corrected_with_one_click()
+    {
+        var page = Open(tab: 1);
+        Button(page, "Değiştir").Click();
+        page.Find(".smg-modal input").Change("10.147.17.0/21");
+        Assert.Contains("Bunu mu demek istedin: 10.147.16.0/21", page.Find(".zs-suggestion").TextContent);
+
+        page.Find(".zs-suggestion button").Click();
+        Assert.Empty(page.FindAll(".zs-suggestion"));
+        SaveDialog(page);
+
+        Assert.Equal("10.147.16.0/21", (await _controller.GetNetworkAsync(Office)).Subnet?.Target);
+    }
+
+    [Theory]
+    [InlineData(false, "10.147.17.0/24")]
+    [InlineData(true, "110.233.224.0/21")]
+    public async Task A_range_that_is_not_private_needs_confirmation(bool confirmed, string expected)
+    {
+        var page = Open(tab: 1);
+        Button(page, "Değiştir").Click();
+        page.Find(".smg-modal input").Change("110.233.224.0/21");
+        Assert.Contains("Özel ağ aralığı değil", page.Find(".smg-modal").TextContent);
+        SaveDialog(page);
+        Assert.Equal("10.147.17.0/24", (await _controller.GetNetworkAsync(Office)).Subnet?.Target);
+
+        await page.InvokeAsync(() => Services.GetRequiredService<SmgMsgService>().Resolve(confirmed));
+        if (confirmed) page.WaitForAssertion(() => Assert.Empty(page.FindAll(".smg-modal")));
+        Assert.Equal(expected, (await _controller.GetNetworkAsync(Office)).Subnet?.Target);
     }
 
     [Fact]
